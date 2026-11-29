@@ -28,8 +28,10 @@
 
 <!-- Modernizr -->
 <script src="<c:url value='/assets/js/vendor/modernizr-2.8.3.min.js'/>"></script>
+<!-- jQuery (loaded in head for early availability in all views) -->
+<script src="<c:url value='/template/web/js/vendor/jquery-1.12.4.min.js'/>"></script>
 
-<title>Trang chủ</title>
+<title>TheFace - Mỹ phẩm chính hãng & AI</title>
 </head>
 <body>
 	<header class="header header-transparent header-sticky">
@@ -41,9 +43,8 @@
 						<!--Links start-->
 						<div class="header-top-links">
 							<ul>
-								<li><a href="#"><i class="fa fa-phone"></i>(08) 123 456
-										7890</a></li>
-								<li><a href="#"><i class="fa fa-envelope-open-o"></i>yourmail@domain.com</a></li>
+								<li><a href="#"><i class="fa fa-phone"></i>0868421280</a></li>
+								<li><a href="#"><i class="fa fa-envelope-open-o"></i>dadep@gmail.com</a></li>
 							</ul>
 						</div>
 						<!--Links end-->
@@ -52,12 +53,24 @@
 						<div
 							class="ht-right d-flex justify-content-lg-end justify-content-center">
 							<ul class="ht-us-menu d-flex">
-								<li><a href="#">${sessionScope.userName}<i class="fa fa-user-circle-o"></i>Login</a>
-									<ul class="ht-dropdown right">
-										<li><a href="my-account.html">My Account</a></li>
-										<li><a href="login">Sign In</a></li>
-										<li><a href="<c:url value='/home?action=logout'/>">Logout</a></li>
-									</ul></li>
+								<c:choose>
+									<c:when test="${not empty sessionScope.userId}">
+										<li><a href="#"><i class="fa fa-user-circle-o"></i> ${sessionScope.userName}</a>
+											<ul class="ht-dropdown right">
+												<li><a href="<c:url value='/skin-profile'/>"><i class="fa fa-magic"></i> Hồ sơ da</a></li>
+												<li><a href="<c:url value='/wishlist'/>"><i class="fa fa-heart-o"></i> Yêu thích</a></li>
+												<li><a href="<c:url value='/order'/>"><i class="fa fa-shopping-bag"></i> Đơn mua</a></li>
+												<c:if test="${sessionScope.userRole == 'admin'}">
+													<li><a href="<c:url value='/admin-dashboard'/>" style="color: #ff9800; font-weight: 600;"><i class="fa fa-tachometer"></i> Trang Quản trị</a></li>
+												</c:if>
+												<li><a href="<c:url value='/home?action=logout'/>" style="color: #e91e63;"><i class="fa fa-sign-out"></i> Đăng xuất</a></li>
+											</ul>
+										</li>
+									</c:when>
+									<c:otherwise>
+										<li><a href="<c:url value='/login'/>"><i class="fa fa-sign-in"></i> Đăng nhập / Đăng ký</a></li>
+									</c:otherwise>
+								</c:choose>
 							</ul>
 						</div>
 					</div>
@@ -74,8 +87,9 @@
 					<div class="col-lg-3 col-md-3 col-6 order-lg-1 order-md-1 order-1">
 						<div class="logo">
 							<a href="<c:url value='/home'/>"><img
-								src="<c:url value='/template/web/images/logo.png'/>"
-								alt="logo TG shop"></a>
+								src="<c:url value='/template/web/images/img_1.png'/>"
+								alt="logo TG shop"
+								style="max-height: 58px; max-width: 180px; width: auto; object-fit: contain;"></a>
 						</div>
 					</div>
 					<!--Logo end-->
@@ -86,9 +100,9 @@
 						<nav class="main-menu">
 							<ul>
 								<li><a href="<c:url value='/home'/>">Home</a></li>
+								<li><a href="<c:url value='/skin-profile'/>">Hồ sơ da</a></li>
+								<li><a href="<c:url value='/wishlist'/>">Yêu thích</a></li>
 								<li><a href="<c:url value='/order'/>">Order</a></li>
-								<li><a href="<c:url value='/about'/>">About Us</a></li>
-								<li><a href="<c:url value='/contact'/>">Contact Us</a></li>
 							</ul>
 						</nav>
 					</div>
@@ -112,7 +126,7 @@
 						</div>
 						<div class="header-cart">
 							<a href="<c:url value='/cart'/>"><i
-								class="fa fa-shopping-cart"></i><span>3</span></a>
+								class="fa fa-shopping-cart"></i></a>
 						</div>
 					</div>
 					<!--Search Cart End-->

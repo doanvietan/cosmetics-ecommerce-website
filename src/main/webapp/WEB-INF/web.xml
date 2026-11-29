@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <web-app xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xmlns="http://java.sun.com/xml/ns/javaee">
-	<display-name>News Java Web</display-name>
+	<display-name>TheFace - AI Cosmetics E-Commerce</display-name>
 	
 	
 	<listener>

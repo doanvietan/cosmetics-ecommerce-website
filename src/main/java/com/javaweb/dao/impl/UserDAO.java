@@ -12,14 +12,49 @@ import com.javaweb.model.UserModel;
 public class UserDAO implements IUserDAO{
 
 	@Override
+	public UserModel findByUsernameOrEmail(String identifier) {
+		UserModel user = null;
+		String sql = "SELECT * FROM users WHERE user_name = ? OR email = ? OR phone_number = ? LIMIT 1";
+		try (Connection conn = DatabaseDAO.getConnection();
+		     PreparedStatement ps = conn.prepareStatement(sql)) {
+			ps.setString(1, identifier);
+			ps.setString(2, identifier);
+			ps.setString(3, identifier);
+			try (ResultSet rs = ps.executeQuery()) {
+				if (rs.next()) {
+					user = new UserModel();
+					user.setUserId(rs.getInt(1));
+					user.setUserName(rs.getString(2));
+					user.setEmail(rs.getString(3));
+					user.setPassWord(rs.getString(4));
+					user.setPhoneNumber(rs.getString(5));
+					user.setAddress(rs.getString(6));
+					user.setRole(rs.getString(7));
+				}
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return user;
+	}
+
+	@Override
 	public UserModel findByUsernameAndPassword(String userName, String passWord) {
+		UserModel user = findByUsernameOrEmail(userName);
+		if (user != null && com.javaweb.util.PasswordUtil.checkPassword(passWord, user.getPassWord())) {
+			return user;
+		}
+		return null;
+	}
+
+	@Override
+	public UserModel findByUsername(String userName) {
 		UserModel user = null;
 		try {
             Connection conn = DatabaseDAO.getConnection();
-            String sql = "SELECT * FROM users WHERE user_name = ? AND password = ?";
+            String sql = "SELECT * FROM users WHERE user_name = ?";
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, userName);
-            ps.setString(2, passWord);
             ResultSet rs = ps.executeQuery();
             if (rs.next()) {
                 user = new UserModel();

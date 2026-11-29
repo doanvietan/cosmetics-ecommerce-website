@@ -90,8 +90,88 @@
 </footer>
 
 <!-- JS files with JSTL -->
-<script src="<c:url value='/template/web/js/vendor/jquery-1.12.4.min.js'/>"></script>
 <script src="<c:url value='/template/web/js/popper.min.js'/>"></script>
 <script src="<c:url value='/template/web/js/bootstrap.min.js'/>"></script>
 <script src="<c:url value='/template/web/js/plugins.js'/>"></script>
 <script src="<c:url value='/template/web/js/main.js'/>"></script>
+
+<%@include file="/common/web/chatwidget.jsp"%>
+
+<!-- Global App Toast Notification Container -->
+<div id="app-toast-container" style="position: fixed; top: 25px; right: 25px; z-index: 999999; display: flex; flex-direction: column; gap: 10px; pointer-events: none;"></div>
+
+<script>
+window.showAppToast = function(message, type) {
+    type = type || 'success';
+    var bg = type === 'success' ? '#28a745' : (type === 'error' ? '#dc3545' : '#ff9800');
+    var icon = type === 'success' ? 'fa-check-circle' : (type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle');
+    var toast = document.createElement('div');
+    toast.style.cssText = 'background: ' + bg + '; color: #fff; padding: 12px 20px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.25); font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 10px; pointer-events: auto; opacity: 0; transform: translateY(-10px); transition: all 0.3s ease; max-width: 360px;';
+    toast.innerHTML = '<i class="fa ' + icon + '" style="font-size: 18px;"></i><span>' + message + '</span>';
+    
+    var container = document.getElementById('app-toast-container');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'app-toast-container';
+        container.style.cssText = 'position: fixed; top: 25px; right: 25px; z-index: 999999; display: flex; flex-direction: column; gap: 10px; pointer-events: none;';
+        document.body.appendChild(container);
+    }
+    container.appendChild(toast);
+    
+    setTimeout(function() {
+        toast.style.opacity = '1';
+        toast.style.transform = 'translateY(0)';
+    }, 10);
+    
+    setTimeout(function() {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-10px)';
+        setTimeout(function() {
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+        }, 300);
+    }, 3500);
+};
+
+window.handleWishlistGlobal = function(event, element, productId) {
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    var ctx = '${pageContext.request.contextPath}';
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', ctx + '/wishlist?action=add&productId=' + encodeURIComponent(productId) + '&ajax=true', true);
+    xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+    xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4) {
+            if (xhr.status === 200) {
+                try {
+                    var res = JSON.parse(xhr.responseText);
+                    if (res.success) {
+                        window.showAppToast(res.message || 'Đã thêm vào danh sách yêu thích!', 'success');
+                        if (element) {
+                            var icon = element.querySelector('i');
+                            if (icon) {
+                                icon.className = 'fa fa-heart';
+                                icon.style.color = '#ff2d55';
+                            }
+                        }
+                    } else {
+                        window.showAppToast(res.message || 'Không thể thêm sản phẩm!', 'warning');
+                    }
+                } catch(e) {
+                    window.showAppToast('Đã thêm vào danh sách yêu thích!', 'success');
+                }
+            } else if (xhr.status === 401) {
+                window.showAppToast('Vui lòng đăng nhập để lưu sản phẩm yêu thích!', 'warning');
+                setTimeout(function() {
+                    window.location.href = ctx + '/login';
+                }, 1500);
+            } else {
+                window.showAppToast('Có lỗi xảy ra, vui lòng thử lại sau!', 'error');
+            }
+        }
+    };
+    xhr.send();
+    return false;
+};
+</script>

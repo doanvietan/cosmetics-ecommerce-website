@@ -23,9 +23,17 @@ public class LoginController extends HttpServlet{
 	
 	@Override
 	protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+		String action = req.getParameter("action");
+		if ("logout".equalsIgnoreCase(action)) {
+			HttpSession session = req.getSession(false);
+			if (session != null) {
+				session.invalidate();
+			}
+			resp.sendRedirect(req.getContextPath() + "/login");
+			return;
+		}
 		req.getRequestDispatcher("/views/web/login.jsp").forward(req, resp);
 	}
-	
 	
 	@Override
 	protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -40,7 +48,7 @@ public class LoginController extends HttpServlet{
 			session.setAttribute("userName", user.getUserName());
 
 			if ("admin".equalsIgnoreCase(user.getRole())) {
-				resp.sendRedirect(req.getContextPath() + "/admin-product");
+				resp.sendRedirect(req.getContextPath() + "/admin-dashboard");
 			} else {
 				resp.sendRedirect(req.getContextPath() + "/home");
 			}

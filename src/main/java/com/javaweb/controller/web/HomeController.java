@@ -24,9 +24,21 @@ public class HomeController extends HttpServlet{
 	private static final long serialVersionUID = 1L;
 	@Inject
 	private IProductDAO productDAO;
+
+	@Inject
+	private com.javaweb.service.recommendation.RecommendationService recommendationService;
 	
 	protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
 		req.setAttribute("Product", productDAO.productFindAll());
+
+		HttpSession session = req.getSession(false);
+		int userId = (session != null && session.getAttribute("userId") instanceof Integer) 
+				? (Integer) session.getAttribute("userId") : 0;
+		try {
+			req.setAttribute("aiRecommendations", recommendationService.getHomeRecommendations(userId));
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 		
 		String action = req.getParameter("action");
 		 if ("logout".equals(action)) {

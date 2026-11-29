@@ -20,7 +20,21 @@ public class CategoryController extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
+        String action = req.getParameter("action");
+        String categoryIdStr = req.getParameter("categoryId");
+
+        if ("delete".equalsIgnoreCase(action) && categoryIdStr != null) {
+            try {
+                int categoryId = Integer.parseInt(categoryIdStr.trim());
+                categoryDAO.deleteCategory(categoryId);
+            } catch (NumberFormatException e) {
+                e.printStackTrace();
+            }
+            resp.sendRedirect("admin-category");
+            return;
+        }
+
         req.setAttribute("Category", categoryDAO.findAllCategory());
-        req.getRequestDispatcher("views/admin/category.jsp").forward(req, resp);
+        req.getRequestDispatcher("/views/admin/category.jsp").forward(req, resp);
     }
 }
