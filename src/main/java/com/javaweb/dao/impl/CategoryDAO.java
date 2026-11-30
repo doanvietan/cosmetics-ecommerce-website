@@ -1,10 +1,13 @@
 package com.javaweb.dao.impl;
 
+import org.springframework.stereotype.Repository;
+
 import java.sql.*;
 import java.util.*;
 import com.javaweb.dao.ICategoryDAO;
 import com.javaweb.model.CategoryModel;
 
+@Repository
 public class CategoryDAO implements ICategoryDAO {
 
 

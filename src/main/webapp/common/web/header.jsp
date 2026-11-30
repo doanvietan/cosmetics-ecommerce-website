@@ -88,8 +88,8 @@
 						<div class="logo">
 							<a href="<c:url value='/home'/>"><img
 								src="<c:url value='/template/web/images/img_1.png'/>"
-								alt="logo TG shop"
-								style="max-height: 58px; max-width: 180px; width: auto; object-fit: contain;"></a>
+								alt="TheFace Cosmetics"
+								style="max-height: 52px !important; max-width: 160px !important; height: 52px; width: auto; object-fit: contain; display: block;"></a>
 						</div>
 					</div>
 					<!--Logo end-->

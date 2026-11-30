@@ -1,5 +1,7 @@
 package com.javaweb.dao.impl;
 
+import org.springframework.stereotype.Repository;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -7,6 +9,7 @@ import java.sql.ResultSet;
 import com.javaweb.dao.ISkinProfileDAO;
 import com.javaweb.model.SkinProfileModel;
 
+@Repository
 public class SkinProfileDAO implements ISkinProfileDAO {
 
     @Override

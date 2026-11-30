@@ -1,140 +1,92 @@
 package com.javaweb.controller.web;
 
-import java.io.IOException;
 import java.util.List;
 
-import javax.inject.Inject;
-import javax.servlet.ServletException;
-import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.javaweb.dao.IUserBehaviorDAO;
 import com.javaweb.dao.IWishlistDAO;
 import com.javaweb.model.ProductModel;
 import com.javaweb.model.UserBehaviorModel;
 
-/**
- * Controller quản lý danh sách sản phẩm yêu thích (Wishlist) của người dùng
- */
-@WebServlet(urlPatterns = { "/wishlist" })
-public class WishlistController extends HttpServlet {
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 
-    private static final long serialVersionUID = 1L;
+@Controller
+public class WishlistController {
 
-    @Inject
+    @Autowired
     private IWishlistDAO wishlistDAO;
 
-    @Inject
+    @Autowired
     private IUserBehaviorDAO userBehaviorDAO;
 
-    @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        HttpSession session = req.getSession(false);
+    @GetMapping("/wishlist")
+    public Object handleWishlistGet(@RequestParam(value = "action", required = false) String action,
+                                   @RequestParam(value = "productId", required = false) Integer productId,
+                                   @RequestParam(value = "redirect", required = false) String redirect,
+                                   @RequestParam(value = "ajax", required = false) String ajaxParam,
+                                   HttpServletRequest req,
+                                   HttpSession session,
+                                   Model model) {
         Integer userId = (session != null) ? (Integer) session.getAttribute("userId") : null;
-
         boolean isAjax = "XMLHttpRequest".equalsIgnoreCase(req.getHeader("X-Requested-With"))
-                || "true".equalsIgnoreCase(req.getParameter("ajax"));
+                || "true".equalsIgnoreCase(ajaxParam);
 
         if (userId == null) {
             if (isAjax) {
-                resp.setContentType("application/json;charset=UTF-8");
-                resp.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                resp.getWriter().write("{\"success\":false,\"message\":\"Vui lòng đăng nhập để lưu sản phẩm yêu thích!\"}");
-                return;
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .header("Content-Type", "application/json;charset=UTF-8")
+                        .body("{\"success\":false,\"message\":\"Vui lòng đăng nhập để lưu sản phẩm yêu thích!\"}");
             }
-            resp.sendRedirect(req.getContextPath() + "/login");
-            return;
+            return "redirect:/login";
         }
-
-        String action = req.getParameter("action");
 
         if ("add".equalsIgnoreCase(action)) {
-            handleAddWishlist(req, resp, userId, isAjax);
-        } else if ("remove".equalsIgnoreCase(action) || "delete".equalsIgnoreCase(action)) {
-            handleRemoveWishlist(req, resp, userId, isAjax);
-        } else {
-            // Mặc định: tải danh sách sản phẩm yêu thích và chuyển tiếp đến JSP
-            List<ProductModel> wishlistProducts = wishlistDAO.findByUserId(userId);
-            req.setAttribute("wishlistProducts", wishlistProducts);
-            req.getRequestDispatcher("/views/web/wishlist.jsp").forward(req, resp);
-        }
-    }
-
-    @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        req.setCharacterEncoding("UTF-8");
-        resp.setCharacterEncoding("UTF-8");
-
-        HttpSession session = req.getSession(false);
-        Integer userId = (session != null) ? (Integer) session.getAttribute("userId") : null;
-
-        boolean isAjax = "XMLHttpRequest".equalsIgnoreCase(req.getHeader("X-Requested-With"))
-                || "true".equalsIgnoreCase(req.getParameter("ajax"));
-
-        if (userId == null) {
-            if (isAjax) {
-                resp.setContentType("application/json;charset=UTF-8");
-                resp.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                resp.getWriter().write("{\"success\":false,\"message\":\"Vui lòng đăng nhập để lưu sản phẩm yêu thích!\"}");
-                return;
-            }
-            resp.sendRedirect(req.getContextPath() + "/login");
-            return;
-        }
-
-        handleAddWishlist(req, resp, userId, isAjax);
-    }
-
-    private void handleAddWishlist(HttpServletRequest req, HttpServletResponse resp, int userId, boolean isAjax) throws IOException {
-        String productIdStr = req.getParameter("productId");
-        int productId = 0;
-        if (productIdStr != null && !productIdStr.trim().isEmpty()) {
-            try {
-                productId = Integer.parseInt(productIdStr.trim());
+            if (productId != null) {
                 wishlistDAO.insert(userId, productId);
-
-                // Ghi nhận hành vi tương tác wishlist
                 userBehaviorDAO.insert(new UserBehaviorModel(userId, productId, "wishlist", "added"));
-            } catch (NumberFormatException e) {
-                System.err.println("[WishlistController] productId không hợp lệ: " + productIdStr);
             }
-        }
-
-        if (isAjax) {
-            resp.setContentType("application/json;charset=UTF-8");
-            resp.getWriter().write("{\"success\":true,\"action\":\"add\",\"productId\":" + productId + ",\"message\":\"Đã thêm vào danh sách yêu thích!\"}");
-            return;
-        }
-
-        String redirect = req.getParameter("redirect");
-        if (redirect != null && !redirect.trim().isEmpty()) {
-            resp.sendRedirect(redirect.trim());
+            if (isAjax) {
+                return ResponseEntity.ok()
+                        .header("Content-Type", "application/json;charset=UTF-8")
+                        .body("{\"success\":true,\"action\":\"add\",\"productId\":" + productId + ",\"message\":\"Đã thêm vào danh sách yêu thích!\"}");
+            }
+            if (redirect != null && !redirect.trim().isEmpty()) {
+                return "redirect:" + redirect.trim();
+            }
+            return "redirect:/wishlist";
+        } else if ("remove".equalsIgnoreCase(action) || "delete".equalsIgnoreCase(action)) {
+            if (productId != null) {
+                wishlistDAO.delete(userId, productId);
+            }
+            if (isAjax) {
+                return ResponseEntity.ok()
+                        .header("Content-Type", "application/json;charset=UTF-8")
+                        .body("{\"success\":true,\"action\":\"remove\",\"productId\":" + productId + ",\"message\":\"Đã xóa khỏi danh sách yêu thích!\"}");
+            }
+            return "redirect:/wishlist";
         } else {
-            resp.sendRedirect(req.getContextPath() + "/wishlist");
+            List<ProductModel> wishlistProducts = wishlistDAO.findByUserId(userId);
+            model.addAttribute("wishlistProducts", wishlistProducts);
+            return "web/wishlist";
         }
     }
 
-    private void handleRemoveWishlist(HttpServletRequest req, HttpServletResponse resp, int userId, boolean isAjax) throws IOException {
-        String productIdStr = req.getParameter("productId");
-        int productId = 0;
-        if (productIdStr != null && !productIdStr.trim().isEmpty()) {
-            try {
-                productId = Integer.parseInt(productIdStr.trim());
-                wishlistDAO.delete(userId, productId);
-            } catch (NumberFormatException e) {
-                System.err.println("[WishlistController] productId không hợp lệ: " + productIdStr);
-            }
-        }
-
-        if (isAjax) {
-            resp.setContentType("application/json;charset=UTF-8");
-            resp.getWriter().write("{\"success\":true,\"action\":\"remove\",\"productId\":" + productId + ",\"message\":\"Đã xóa khỏi danh sách yêu thích!\"}");
-            return;
-        }
-
-        resp.sendRedirect(req.getContextPath() + "/wishlist");
+    @PostMapping("/wishlist")
+    public Object handleWishlistPost(@RequestParam(value = "productId", required = false) Integer productId,
+                                    @RequestParam(value = "redirect", required = false) String redirect,
+                                    @RequestParam(value = "ajax", required = false) String ajaxParam,
+                                    HttpServletRequest req,
+                                    HttpSession session,
+                                    Model model) {
+        return handleWishlistGet("add", productId, redirect, ajaxParam, req, session, model);
     }
 }

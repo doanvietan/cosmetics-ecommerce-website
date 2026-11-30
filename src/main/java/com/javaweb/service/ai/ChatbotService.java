@@ -1,11 +1,13 @@
 package com.javaweb.service.ai;
+import org.springframework.stereotype.Service;
+
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.inject.Inject;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -25,21 +27,22 @@ import com.javaweb.util.JsonUtil;
 /**
  * Dịch vụ xử lý hội thoại thông minh giữa người dùng và Trợ lý AI TheFace
  */
+@Service
 public class ChatbotService {
 
-    @Inject
+    @Autowired
     private GeminiApiService geminiApiService;
 
-    @Inject
+    @Autowired
     private ISkinProfileDAO skinProfileDAO;
 
-    @Inject
+    @Autowired
     private IProductDAO productDAO;
 
-    @Inject
+    @Autowired
     private IProductAttributeDAO productAttributeDAO;
 
-    @Inject
+    @Autowired
     private IAIChatHistoryDAO aiChatHistoryDAO;
 
     private final PromptBuilder promptBuilder = new PromptBuilder();

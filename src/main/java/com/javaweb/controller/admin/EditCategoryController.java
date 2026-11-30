@@ -1,83 +1,57 @@
 package com.javaweb.controller.admin;
 
-import java.io.IOException;
-
-import javax.inject.Inject;
-import javax.servlet.ServletException;
-import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.javaweb.dao.ICategoryDAO;
 import com.javaweb.model.CategoryModel;
 
-@WebServlet(urlPatterns = { "/admin-edit-category" })
-public class EditCategoryController extends HttpServlet {
+@Controller
+public class EditCategoryController {
 
-    private static final long serialVersionUID = 1L;
-
-    @Inject
+    @Autowired
     private ICategoryDAO categoryDAO;
 
-    @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        String action = req.getParameter("action");
-        String categoryIdStr = req.getParameter("categoryId");
-
-        if ("delete".equalsIgnoreCase(action) && categoryIdStr != null) {
+    @GetMapping({"/admin-edit-category", "/admin-editcategory"})
+    public String showEditCategory(@RequestParam(value = "action", required = false) String action,
+                                   @RequestParam(value = "categoryId", required = false) Integer categoryId,
+                                   Model model) {
+        if ("delete".equalsIgnoreCase(action) && categoryId != null) {
             try {
-                int categoryId = Integer.parseInt(categoryIdStr.trim());
                 categoryDAO.deleteCategory(categoryId);
-            } catch (NumberFormatException e) {
+            } catch (Exception e) {
                 e.printStackTrace();
             }
-            resp.sendRedirect("admin-category");
-            return;
+            return "redirect:/admin-category";
         }
 
-        if ("edit".equalsIgnoreCase(action) && categoryIdStr != null) {
-            try {
-                int categoryId = Integer.parseInt(categoryIdStr.trim());
-                CategoryModel category = categoryDAO.findById(categoryId);
-                req.setAttribute("category", category);
-            } catch (NumberFormatException e) {
-                e.printStackTrace();
-            }
+        if ("edit".equalsIgnoreCase(action) && categoryId != null) {
+            CategoryModel category = categoryDAO.findById(categoryId);
+            model.addAttribute("category", category);
         }
 
-        req.getRequestDispatcher("/views/admin/editcategory.jsp").forward(req, resp);
+        return "admin/editcategory";
     }
 
-    @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        req.setCharacterEncoding("UTF-8");
-        resp.setCharacterEncoding("UTF-8");
-
-        String categoryIdStr = req.getParameter("categoryId");
-        String name = req.getParameter("name");
-        String description = req.getParameter("description");
-
+    @PostMapping({"/admin-edit-category", "/admin-editcategory"})
+    public String saveCategory(@RequestParam(value = "categoryId", required = false) Integer categoryId,
+                               @RequestParam("name") String name,
+                               @RequestParam(value = "description", required = false) String description) {
         CategoryModel category = new CategoryModel();
         category.setName(name);
         category.setDescription(description);
 
-        if (categoryIdStr != null && !categoryIdStr.trim().isEmpty()) {
-            try {
-                int categoryId = Integer.parseInt(categoryIdStr.trim());
-                if (categoryId > 0) {
-                    category.setCategoryId(categoryId);
-                    categoryDAO.updateCategory(category);
-                } else {
-                    categoryDAO.insertCategory(category);
-                }
-            } catch (NumberFormatException e) {
-                categoryDAO.insertCategory(category);
-            }
+        if (categoryId != null && categoryId > 0) {
+            category.setCategoryId(categoryId);
+            categoryDAO.updateCategory(category);
         } else {
             categoryDAO.insertCategory(category);
         }
 
-        resp.sendRedirect("admin-category");
+        return "redirect:/admin-category";
     }
 }

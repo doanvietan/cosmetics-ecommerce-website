@@ -1,62 +1,58 @@
 package com.javaweb.controller.web;
 
-import java.io.IOException;
-
-import javax.inject.Inject;
-import javax.servlet.ServletException;
-import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.javaweb.dao.IUserDAO;
 import com.javaweb.model.UserModel;
-@WebServlet(urlPatterns = "/login")
-public class LoginController extends HttpServlet{
 
-	private static final long serialVersionUID = 1L;
-	
-	
-	@Inject
-	private IUserDAO userDAO;
-	
-	@Override
-	protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-		String action = req.getParameter("action");
-		if ("logout".equalsIgnoreCase(action)) {
-			HttpSession session = req.getSession(false);
-			if (session != null) {
-				session.invalidate();
-			}
-			resp.sendRedirect(req.getContextPath() + "/login");
-			return;
-		}
-		req.getRequestDispatcher("/views/web/login.jsp").forward(req, resp);
-	}
-	
-	@Override
-	protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-		String userName = req.getParameter("username");
-		String passWord = req.getParameter("password");
-		UserModel user = userDAO.findByUsernameAndPassword(userName, passWord);
-		
-		if (user != null) {
-			HttpSession session = req.getSession();
-			session.setAttribute("userId", user.getUserId());
-			session.setAttribute("userRole", user.getRole());
-			session.setAttribute("userName", user.getUserName());
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 
-			if ("admin".equalsIgnoreCase(user.getRole())) {
-				resp.sendRedirect(req.getContextPath() + "/admin-dashboard");
-			} else {
-				resp.sendRedirect(req.getContextPath() + "/home");
-			}
-		} else {
-			req.setAttribute("errorMessage", "Tên đăng nhập hoặc mật khẩu không đúng!");
-			req.getRequestDispatcher("/views/web/login.jsp").forward(req, resp);
-		}
-		
-	}
+@Controller
+public class LoginController {
 
+    @Autowired
+    private IUserDAO userDAO;
+
+    @GetMapping("/login")
+    public String showLogin(@RequestParam(value = "action", required = false) String action,
+                            HttpSession session,
+                            Model model) {
+        if ("logout".equalsIgnoreCase(action)) {
+            if (session != null) {
+                session.invalidate();
+            }
+            return "redirect:/login";
+        }
+        return "web/login";
+    }
+
+    @PostMapping("/login")
+    public String processLogin(@RequestParam("username") String userName,
+                               @RequestParam("password") String passWord,
+                               HttpServletRequest req,
+                               HttpSession session,
+                               Model model) {
+        UserModel user = userDAO.findByUsernameAndPassword(userName, passWord);
+
+        if (user != null) {
+            session.setAttribute("userId", user.getUserId());
+            session.setAttribute("userRole", user.getRole());
+            session.setAttribute("userName", user.getUserName());
+
+            if ("admin".equalsIgnoreCase(user.getRole())) {
+                return "redirect:/admin-dashboard";
+            } else {
+                return "redirect:/home";
+            }
+        } else {
+            model.addAttribute("errorMessage", "Tên đăng nhập hoặc mật khẩu không đúng!");
+            return "web/login";
+        }
+    }
 }

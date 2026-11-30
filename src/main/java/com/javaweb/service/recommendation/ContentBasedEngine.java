@@ -1,4 +1,6 @@
 package com.javaweb.service.recommendation;
+import org.springframework.stereotype.Service;
+
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -9,7 +11,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import javax.inject.Inject;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -25,15 +27,16 @@ import com.javaweb.model.SkinProfileModel;
  * Động cơ gợi ý dựa trên nội dung (Content-Based Filtering)
  * Tính điểm độ phù hợp giữa hồ sơ da người dùng và các thuộc tính sản phẩm mỹ phẩm
  */
+@Service
 public class ContentBasedEngine {
 
-    @Inject
+    @Autowired
     private IProductAttributeDAO productAttributeDAO;
 
-    @Inject
+    @Autowired
     private ISkinProfileDAO skinProfileDAO;
 
-    @Inject
+    @Autowired
     private IProductDAO productDAO;
 
     /**

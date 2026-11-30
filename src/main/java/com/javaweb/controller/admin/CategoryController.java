@@ -1,40 +1,33 @@
 package com.javaweb.controller.admin;
 
-import java.io.IOException;
-import javax.inject.Inject;
-import javax.servlet.ServletException;
-import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.javaweb.dao.ICategoryDAO;
 
-@WebServlet(urlPatterns = "/admin-category")
-public class CategoryController extends HttpServlet {
+@Controller
+public class CategoryController {
 
-    private static final long serialVersionUID = 1L;
-
-    @Inject
+    @Autowired
     private ICategoryDAO categoryDAO;
 
-    @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp)
-            throws ServletException, IOException {
-
-        String action = req.getParameter("action");
-        String categoryIdStr = req.getParameter("categoryId");
-
-        if ("delete".equalsIgnoreCase(action) && categoryIdStr != null) {
+    @GetMapping({"/admin-category", "/admin/categories"})
+    public String listCategories(@RequestParam(value = "action", required = false) String action,
+                                 @RequestParam(value = "categoryId", required = false) Integer categoryId,
+                                 Model model) {
+        if ("delete".equalsIgnoreCase(action) && categoryId != null) {
             try {
-                int categoryId = Integer.parseInt(categoryIdStr.trim());
                 categoryDAO.deleteCategory(categoryId);
-            } catch (NumberFormatException e) {
+            } catch (Exception e) {
                 e.printStackTrace();
             }
-            resp.sendRedirect("admin-category");
-            return;
+            return "redirect:/admin-category";
         }
 
-        req.setAttribute("Category", categoryDAO.findAllCategory());
-        req.getRequestDispatcher("/views/admin/category.jsp").forward(req, resp);
+        model.addAttribute("Category", categoryDAO.findAllCategory());
+        return "admin/category";
     }
 }

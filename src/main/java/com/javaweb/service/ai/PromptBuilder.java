@@ -1,4 +1,6 @@
 package com.javaweb.service.ai;
+import org.springframework.stereotype.Component;
+
 
 import java.util.HashMap;
 import java.util.List;
@@ -11,6 +13,7 @@ import com.javaweb.model.SkinProfileModel;
 /**
  * Xây dựng các lời nhắc (prompts) chuẩn bị gửi tới Gemini AI
  */
+@Component
 public class PromptBuilder {
 
     /**

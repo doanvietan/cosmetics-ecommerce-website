@@ -1,17 +1,14 @@
 package com.javaweb.controller.admin;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import javax.inject.Inject;
-import javax.servlet.ServletException;
-import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
 
 import com.javaweb.dao.ICategoryDAO;
 import com.javaweb.dao.IOrderDAO;
@@ -22,25 +19,23 @@ import com.javaweb.model.OrderModel;
 import com.javaweb.model.ProductModel;
 import com.javaweb.model.UserModel;
 
-@WebServlet(urlPatterns = { "/admin", "/admin-dashboard" })
-public class AdminDashboardController extends HttpServlet {
+@Controller
+public class AdminDashboardController {
 
-    private static final long serialVersionUID = 1L;
-
-    @Inject
+    @Autowired
     private IOrderDAO orderDAO;
 
-    @Inject
+    @Autowired
     private IProductDAO productDAO;
 
-    @Inject
+    @Autowired
     private IUserDAO userDAO;
 
-    @Inject
+    @Autowired
     private ICategoryDAO categoryDAO;
 
-    @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+    @GetMapping({"/admin", "/admin-dashboard"})
+    public String showDashboard(Model model) {
         List<OrderModel> orders = orderDAO.getAllOrders();
         if (orders == null) {
             orders = new ArrayList<>();
@@ -55,7 +50,7 @@ public class AdminDashboardController extends HttpServlet {
             if ("completed".equalsIgnoreCase(o.getStatus())) {
                 totalRevenue += o.getTotalAmount();
                 completedOrders++;
-            } else if ("processing".equalsIgnoreCase(o.getStatus())) {
+            } else if ("processing".equalsIgnoreCase(o.getStatus()) || "pending".equalsIgnoreCase(o.getStatus())) {
                 processingOrders++;
             } else if ("canceled".equalsIgnoreCase(o.getStatus())) {
                 canceledOrders++;
@@ -86,21 +81,21 @@ public class AdminDashboardController extends HttpServlet {
                 .limit(5)
                 .collect(Collectors.toList());
 
-        req.setAttribute("totalRevenue", totalRevenue);
-        req.setAttribute("totalOrders", orders.size());
-        req.setAttribute("processingOrders", processingOrders);
-        req.setAttribute("completedOrders", completedOrders);
-        req.setAttribute("canceledOrders", canceledOrders);
+        model.addAttribute("totalRevenue", totalRevenue);
+        model.addAttribute("totalOrders", orders.size());
+        model.addAttribute("processingOrders", processingOrders);
+        model.addAttribute("completedOrders", completedOrders);
+        model.addAttribute("canceledOrders", canceledOrders);
 
-        req.setAttribute("totalProducts", products.size());
-        req.setAttribute("lowStockCount", lowStockProducts.size());
-        req.setAttribute("lowStockProducts", lowStockProducts);
-        req.setAttribute("topSelling", topSelling);
+        model.addAttribute("totalProducts", products.size());
+        model.addAttribute("lowStockCount", lowStockProducts.size());
+        model.addAttribute("lowStockProducts", lowStockProducts);
+        model.addAttribute("topSelling", topSelling);
 
-        req.setAttribute("totalUsers", totalUsers);
-        req.setAttribute("totalCategories", totalCategories);
-        req.setAttribute("recentOrders", recentOrders);
+        model.addAttribute("totalUsers", totalUsers);
+        model.addAttribute("totalCategories", totalCategories);
+        model.addAttribute("recentOrders", recentOrders);
 
-        req.getRequestDispatcher("/views/admin/dashboard.jsp").forward(req, resp);
+        return "admin/dashboard";
     }
 }

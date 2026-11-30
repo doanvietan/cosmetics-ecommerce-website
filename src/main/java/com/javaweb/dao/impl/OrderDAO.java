@@ -1,5 +1,7 @@
 package com.javaweb.dao.impl;
 
+import org.springframework.stereotype.Repository;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -11,6 +13,7 @@ import com.javaweb.dao.IOrderDAO;
 import com.javaweb.model.OrderItemModel;
 import com.javaweb.model.OrderModel;
 
+@Repository
 public class OrderDAO implements IOrderDAO{
 
 	@Override

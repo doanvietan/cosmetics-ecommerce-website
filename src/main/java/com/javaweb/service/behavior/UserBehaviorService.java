@@ -1,6 +1,8 @@
 package com.javaweb.service.behavior;
+import org.springframework.stereotype.Service;
 
-import javax.inject.Inject;
+
+import org.springframework.beans.factory.annotation.Autowired;
 
 import com.javaweb.dao.IUserBehaviorDAO;
 import com.javaweb.model.UserBehaviorModel;
@@ -9,9 +11,10 @@ import com.javaweb.util.ConfigUtil;
 /**
  * Service theo dõi và ghi nhận các hành vi của người dùng (xem sản phẩm, thêm vào giỏ, yêu thích, v.v.)
  */
+@Service
 public class UserBehaviorService {
 
-    @Inject
+    @Autowired
     private IUserBehaviorDAO userBehaviorDAO;
 
     /**

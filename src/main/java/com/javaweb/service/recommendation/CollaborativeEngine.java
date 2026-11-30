@@ -1,4 +1,6 @@
 package com.javaweb.service.recommendation;
+import org.springframework.stereotype.Service;
+
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -8,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import javax.inject.Inject;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import com.javaweb.dao.IProductDAO;
 import com.javaweb.dao.IUserBehaviorDAO;
@@ -19,12 +21,13 @@ import com.javaweb.model.UserBehaviorModel;
  * Động cơ gợi ý lọc cộng tác (User-based Collaborative Filtering)
  * Dự đoán sở thích sản phẩm dựa trên hành vi của các người dùng có mức độ tương đồng cao
  */
+@Service
 public class CollaborativeEngine {
 
-    @Inject
+    @Autowired
     private IUserBehaviorDAO userBehaviorDAO;
 
-    @Inject
+    @Autowired
     private IProductDAO productDAO;
 
     /**

@@ -1,80 +1,59 @@
 package com.javaweb.controller.admin;
 
-import java.io.IOException;
-
-import javax.inject.Inject;
-import javax.servlet.ServletException;
-import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.javaweb.dao.IUserDAO;
 import com.javaweb.model.UserModel;
 import com.javaweb.util.PasswordUtil;
 
-@WebServlet(urlPatterns = { "/admin-edit-user" })
-public class EditUserController extends HttpServlet {
+@Controller
+public class EditUserController {
 
-    private static final long serialVersionUID = 1L;
-
-    @Inject
+    @Autowired
     private IUserDAO userDAO;
 
-    @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        String userIdStr = req.getParameter("userId");
-        if (userIdStr == null) {
-            userIdStr = req.getParameter("userIdd"); // hỗ trợ link cũ nếu có
+    @GetMapping({"/admin-edit-user", "/admin-edituser"})
+    public String showEditUser(@RequestParam(value = "userId", required = false) Integer userId,
+                               @RequestParam(value = "userIdd", required = false) Integer userIdd,
+                               @RequestParam(value = "action", required = false) String action,
+                               Model model) {
+        if (userId == null) {
+            userId = userIdd;
         }
-        String action = req.getParameter("action");
 
-        if ("delete".equalsIgnoreCase(action) && userIdStr != null) {
+        if ("delete".equalsIgnoreCase(action) && userId != null) {
             try {
-                int userId = Integer.parseInt(userIdStr.trim());
                 userDAO.deleteUser(userId);
-                resp.sendRedirect("admin-user");
-                return;
-            } catch (NumberFormatException e) {
-                req.setAttribute("error", "ID người dùng không hợp lệ.");
+                return "redirect:/admin-user";
+            } catch (Exception e) {
+                model.addAttribute("error", "ID người dùng không hợp lệ.");
             }
-        } else if ("edit".equalsIgnoreCase(action) && userIdStr != null) {
-            try {
-                int userId = Integer.parseInt(userIdStr.trim());
-                UserModel user = userDAO.findById(userId);
-                req.setAttribute("user", user);
-                req.setAttribute("userId", userId);
-            } catch (NumberFormatException e) {
-                req.setAttribute("error", "ID người dùng không hợp lệ.");
-            }
+        } else if ("edit".equalsIgnoreCase(action) && userId != null) {
+            UserModel user = userDAO.findById(userId);
+            model.addAttribute("user", user);
+            model.addAttribute("userId", userId);
         }
 
-        req.getRequestDispatcher("/views/admin/edituser.jsp").forward(req, resp);
+        return "admin/edituser";
     }
 
-    @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        req.setCharacterEncoding("UTF-8");
-        resp.setCharacterEncoding("UTF-8");
-
-        String userIdStr = req.getParameter("userId");
-        if (userIdStr == null || userIdStr.isEmpty()) {
-            userIdStr = req.getParameter("userIdd");
+    @PostMapping({"/admin-edit-user", "/admin-edituser"})
+    public String saveUser(@RequestParam(value = "userId", required = false) Integer userId,
+                           @RequestParam(value = "userIdd", required = false) Integer userIdd,
+                           @RequestParam("userName") String userName,
+                           @RequestParam("email") String email,
+                           @RequestParam(value = "passWord", required = false) String rawPassword,
+                           @RequestParam(value = "phoneNumber", required = false) String phoneNumber,
+                           @RequestParam(value = "address", required = false) String address,
+                           @RequestParam(value = "role", defaultValue = "user") String role) {
+        if (userId == null) {
+            userId = userIdd;
         }
-
-        String userName = req.getParameter("userName");
-        String email = req.getParameter("email");
-        String rawPassword = req.getParameter("passWord");
-        String phoneNumber = req.getParameter("phoneNumber");
-        String address = req.getParameter("address");
-        String role = req.getParameter("role");
-
-        int userId = 0;
-        try {
-            if (userIdStr != null && !userIdStr.trim().isEmpty()) {
-                userId = Integer.parseInt(userIdStr.trim());
-            }
-        } catch (NumberFormatException ignored) {}
 
         UserModel user = new UserModel();
         user.setUserName(userName);
@@ -83,13 +62,13 @@ public class EditUserController extends HttpServlet {
         user.setAddress(address);
         user.setRole(role != null ? role : "user");
 
-        if (userId > 0) {
+        if (userId != null && userId > 0) {
             user.setUserId(userId);
             UserModel existingUser = userDAO.findById(userId);
             if (rawPassword != null && !rawPassword.trim().isEmpty()) {
                 user.setPassWord(PasswordUtil.hashPassword(rawPassword.trim()));
             } else if (existingUser != null) {
-                user.setPassWord(existingUser.getPassWord()); // Giữ nguyên mật khẩu cũ
+                user.setPassWord(existingUser.getPassWord());
             }
             userDAO.updateUser(user);
         } else {
@@ -100,6 +79,6 @@ public class EditUserController extends HttpServlet {
             userDAO.insertUser(user);
         }
 
-        resp.sendRedirect("admin-user");
+        return "redirect:/admin-user";
     }
 }

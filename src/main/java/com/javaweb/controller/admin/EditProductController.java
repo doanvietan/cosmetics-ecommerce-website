@@ -2,127 +2,92 @@ package com.javaweb.controller.admin;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Paths;
 import java.util.List;
 
-import javax.inject.Inject;
-import javax.servlet.ServletException;
-import javax.servlet.annotation.MultipartConfig;
-import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.Part;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.javaweb.dao.ICategoryDAO;
 import com.javaweb.dao.IProductDAO;
 import com.javaweb.model.CategoryModel;
 import com.javaweb.model.ProductModel;
 
-@MultipartConfig(
-    fileSizeThreshold = 1024 * 1024 * 2, // 2MB
-    maxFileSize = 1024 * 1024 * 10,      // 10MB
-    maxRequestSize = 1024 * 1024 * 50    // 50MB
-)
-@WebServlet(urlPatterns = { "/admin-edit-product" })
-public class EditProductController extends HttpServlet {
+import jakarta.servlet.http.HttpServletRequest;
 
-    private static final long serialVersionUID = 1L;
+@Controller
+public class EditProductController {
 
-    @Inject
+    @Autowired
     private IProductDAO productDAO;
 
-    @Inject
+    @Autowired
     private ICategoryDAO categoryDAO;
 
-    @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        String action = req.getParameter("action");
-        String productIdStr = req.getParameter("productId");
-
-        if ("delete".equalsIgnoreCase(action) && productIdStr != null) {
+    @GetMapping({"/admin-edit-product", "/admin-editproduct"})
+    public String showEditProduct(@RequestParam(value = "action", required = false) String action,
+                                  @RequestParam(value = "productId", required = false) Integer productId,
+                                  Model model) {
+        if ("delete".equalsIgnoreCase(action) && productId != null) {
             try {
-                int productId = Integer.parseInt(productIdStr.trim());
                 productDAO.productDelete(productId);
-            } catch (NumberFormatException e) {
+            } catch (Exception e) {
                 e.printStackTrace();
             }
-            resp.sendRedirect("admin-product");
-            return;
+            return "redirect:/admin-product";
         }
 
         List<CategoryModel> categories = categoryDAO.findAllCategory();
-        req.setAttribute("categories", categories);
+        model.addAttribute("categories", categories);
 
-        if ("edit".equalsIgnoreCase(action) && productIdStr != null) {
-            try {
-                int productId = Integer.parseInt(productIdStr.trim());
-                ProductModel product = productDAO.productFindById(productId);
-                req.setAttribute("product", product);
-                req.setAttribute("productId", productId);
-            } catch (NumberFormatException e) {
-                e.printStackTrace();
-            }
+        if ("edit".equalsIgnoreCase(action) && productId != null) {
+            ProductModel product = productDAO.productFindById(productId);
+            model.addAttribute("product", product);
+            model.addAttribute("productId", productId);
         }
 
-        req.getRequestDispatcher("/views/admin/editproduct.jsp").forward(req, resp);
+        return "admin/editproduct";
     }
 
-    @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        req.setCharacterEncoding("UTF-8");
-        resp.setCharacterEncoding("UTF-8");
+    @PostMapping({"/admin-edit-product", "/admin-editproduct"})
+    public String saveProduct(@RequestParam(value = "productId", required = false) Integer productId,
+                              @RequestParam("productName") String name,
+                              @RequestParam(value = "productDescription", required = false) String description,
+                              @RequestParam("productPrice") int price,
+                              @RequestParam(value = "productQuantity", defaultValue = "0") int quantity,
+                              @RequestParam(value = "categoryId", defaultValue = "1") int categoryId,
+                              @RequestParam(value = "productBrand", required = false) String brand,
+                              @RequestParam(value = "productOrigin", required = false) String origin,
+                              @RequestParam(value = "discountPercent", defaultValue = "0") int discountPercent,
+                              @RequestParam(value = "existingImage", required = false) String existingImage,
+                              @RequestParam(value = "productImage", required = false) MultipartFile filePart,
+                              HttpServletRequest req,
+                              Model model) {
 
-        String productIdStr = req.getParameter("productId");
-        String name = req.getParameter("productName");
-        String description = req.getParameter("productDescription");
-        String priceParam = req.getParameter("productPrice");
-        String quantityParam = req.getParameter("productQuantity");
-        String categoryIdParam = req.getParameter("categoryId");
-        String brand = req.getParameter("productBrand");
-        String origin = req.getParameter("productOrigin");
-        String discountParam = req.getParameter("discountPercent");
-        String existingImage = req.getParameter("existingImage");
-
-        if (name == null || name.trim().isEmpty() || priceParam == null || priceParam.trim().isEmpty()) {
-            req.setAttribute("error", "Vui lòng nhập đầy đủ tên và giá sản phẩm!");
-            req.setAttribute("categories", categoryDAO.findAllCategory());
-            req.getRequestDispatcher("/views/admin/editproduct.jsp").forward(req, resp);
-            return;
+        if (name == null || name.trim().isEmpty() || price <= 0) {
+            model.addAttribute("error", "Vui lòng nhập đầy đủ tên và giá sản phẩm!");
+            model.addAttribute("categories", categoryDAO.findAllCategory());
+            return "admin/editproduct";
         }
 
-        int price = 0;
-        int quantity = 0;
-        int categoryId = 1;
-        int discountPercent = 0;
-        int productId = 0;
-
-        try {
-            if (priceParam != null && !priceParam.trim().isEmpty()) price = Integer.parseInt(priceParam.trim());
-            if (quantityParam != null && !quantityParam.trim().isEmpty()) quantity = Integer.parseInt(quantityParam.trim());
-            if (categoryIdParam != null && !categoryIdParam.trim().isEmpty()) categoryId = Integer.parseInt(categoryIdParam.trim());
-            if (discountParam != null && !discountParam.trim().isEmpty()) discountPercent = Integer.parseInt(discountParam.trim());
-            if (productIdStr != null && !productIdStr.trim().isEmpty()) productId = Integer.parseInt(productIdStr.trim());
-        } catch (NumberFormatException e) {
-            e.printStackTrace();
-        }
-
-        // Xử lý upload ảnh
         String imageFileName = (existingImage != null && !existingImage.trim().isEmpty()) ? existingImage.trim() : "default.jpg";
-        try {
-            Part filePart = req.getPart("productImage");
-            if (filePart != null && filePart.getSize() > 0) {
-                String submittedFileName = Paths.get(filePart.getSubmittedFileName()).getFileName().toString();
-                if (submittedFileName != null && !submittedFileName.trim().isEmpty()) {
-                    imageFileName = submittedFileName;
-                    String uploadPath = getServletContext().getRealPath("template/web/images/products");
+        if (filePart != null && !filePart.isEmpty()) {
+            String submittedFileName = filePart.getOriginalFilename();
+            if (submittedFileName != null && !submittedFileName.trim().isEmpty()) {
+                imageFileName = submittedFileName;
+                try {
+                    String uploadPath = req.getServletContext().getRealPath("template/web/images/products");
                     File uploadDir = new File(uploadPath);
                     if (!uploadDir.exists()) uploadDir.mkdirs();
-                    filePart.write(uploadPath + File.separator + imageFileName);
+                    filePart.transferTo(new File(uploadDir, imageFileName));
+                } catch (Exception e) {
+                    e.printStackTrace();
                 }
             }
-        } catch (Exception e) {
-            e.printStackTrace();
         }
 
         ProductModel product = new ProductModel();
@@ -137,9 +102,8 @@ public class EditProductController extends HttpServlet {
         product.setDiscountPercent(discountPercent);
         product.setActive(true);
 
-        if (productId > 0) {
+        if (productId != null && productId > 0) {
             product.setProductId(productId);
-            // Giữ số lượng đã bán cũ
             ProductModel oldProduct = productDAO.productFindById(productId);
             if (oldProduct != null) {
                 product.setProductSoldQuantity(oldProduct.getProductSoldQuantity());
@@ -149,6 +113,6 @@ public class EditProductController extends HttpServlet {
             productDAO.productInsert(product);
         }
 
-        resp.sendRedirect("admin-product");
+        return "redirect:/admin-product";
     }
 }

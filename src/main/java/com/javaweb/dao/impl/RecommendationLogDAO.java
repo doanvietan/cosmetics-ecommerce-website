@@ -1,5 +1,7 @@
 package com.javaweb.dao.impl;
 
+import org.springframework.stereotype.Repository;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.Types;
@@ -7,6 +9,7 @@ import java.sql.Types;
 import com.javaweb.dao.IRecommendationLogDAO;
 import com.javaweb.model.RecommendationLogModel;
 
+@Repository
 public class RecommendationLogDAO implements IRecommendationLogDAO {
 
     @Override

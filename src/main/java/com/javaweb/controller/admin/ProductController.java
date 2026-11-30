@@ -1,38 +1,33 @@
 package com.javaweb.controller.admin;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import javax.inject.Inject;
-import javax.servlet.ServletException;
-import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.javaweb.dao.ICategoryDAO;
 import com.javaweb.dao.IProductDAO;
 import com.javaweb.model.CategoryModel;
 import com.javaweb.model.ProductModel;
 
-@WebServlet(urlPatterns = { "/admin-product" })
-public class ProductController extends HttpServlet {
+@Controller
+public class ProductController {
 
-    private static final long serialVersionUID = 1L;
-
-    @Inject
+    @Autowired
     private IProductDAO productDAO;
 
-    @Inject
+    @Autowired
     private ICategoryDAO categoryDAO;
 
-    @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        String keyword = req.getParameter("keyword");
-        String categoryIdStr = req.getParameter("categoryId");
-
+    @GetMapping({"/admin-product", "/admin/products"})
+    public String listProducts(@RequestParam(value = "keyword", required = false) String keyword,
+                               @RequestParam(value = "categoryId", required = false) String categoryIdStr,
+                               Model model) {
         List<ProductModel> products = productDAO.productFindAll();
         List<CategoryModel> categories = categoryDAO.findAllCategory();
 
@@ -45,7 +40,7 @@ public class ProductController extends HttpServlet {
                     .filter(p -> (p.getProductName() != null && p.getProductName().toLowerCase().contains(lower))
                             || (p.getProductBrand() != null && p.getProductBrand().toLowerCase().contains(lower)))
                     .collect(Collectors.toList());
-            req.setAttribute("keyword", keyword.trim());
+            model.addAttribute("keyword", keyword.trim());
         }
 
         if (categoryIdStr != null && !categoryIdStr.trim().isEmpty()) {
@@ -55,14 +50,14 @@ public class ProductController extends HttpServlet {
                     products = products.stream()
                             .filter(p -> p.getCategoryId() == catId)
                             .collect(Collectors.toList());
-                    req.setAttribute("selectedCategoryId", catId);
+                    model.addAttribute("selectedCategoryId", catId);
                 }
             } catch (NumberFormatException ignored) {}
         }
 
-        req.setAttribute("Product", products);
-        req.setAttribute("categories", categories);
-        req.setAttribute("categoryMap", categoryMap);
-        req.getRequestDispatcher("/views/admin/product.jsp").forward(req, resp);
+        model.addAttribute("Product", products);
+        model.addAttribute("categories", categories);
+        model.addAttribute("categoryMap", categoryMap);
+        return "admin/product";
     }
 }

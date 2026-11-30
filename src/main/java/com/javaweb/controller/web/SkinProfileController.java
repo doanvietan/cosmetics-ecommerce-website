@@ -1,77 +1,54 @@
 package com.javaweb.controller.web;
 
-import java.io.IOException;
-
-import javax.inject.Inject;
-import javax.servlet.ServletException;
-import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.javaweb.dao.ISkinProfileDAO;
 import com.javaweb.model.SkinProfileModel;
 
-/**
- * Controller quản lý hồ sơ da cá nhân của khách hàng
- */
-@WebServlet(urlPatterns = { "/skin-profile" })
-public class SkinProfileController extends HttpServlet {
+import jakarta.servlet.http.HttpSession;
 
-    private static final long serialVersionUID = 1L;
+@Controller
+public class SkinProfileController {
 
-    @Inject
+    @Autowired
     private ISkinProfileDAO skinProfileDAO;
 
-    @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        HttpSession session = req.getSession(false);
+    @GetMapping("/skin-profile")
+    public String showProfile(HttpSession session, Model model) {
         Integer userId = (session != null) ? (Integer) session.getAttribute("userId") : null;
-
         if (userId == null) {
-            resp.sendRedirect(req.getContextPath() + "/login");
-            return;
+            return "redirect:/login";
         }
-
-        // Tải thông tin hồ sơ da hiện tại của người dùng
         SkinProfileModel profile = skinProfileDAO.findByUserId(userId);
-        req.setAttribute("profile", profile);
-
-        req.getRequestDispatcher("/views/web/skin-profile.jsp").forward(req, resp);
+        model.addAttribute("profile", profile);
+        return "web/skin-profile";
     }
 
-    @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        req.setCharacterEncoding("UTF-8");
-        resp.setCharacterEncoding("UTF-8");
-
-        HttpSession session = req.getSession(false);
+    @PostMapping("/skin-profile")
+    public String saveProfile(@RequestParam(value = "skinType", required = false) String skinType,
+                              @RequestParam(value = "skinConcerns", required = false) String[] skinConcernsArr,
+                              @RequestParam(value = "ageRange", required = false) String ageRange,
+                              @RequestParam(value = "budgetRange", required = false) String budgetRange,
+                              @RequestParam(value = "allergies", required = false) String allergies,
+                              @RequestParam(value = "preferences", required = false) String preferences,
+                              @RequestParam(value = "redirect", required = false) String redirect,
+                              HttpSession session) {
         Integer userId = (session != null) ? (Integer) session.getAttribute("userId") : null;
-
         if (userId == null) {
-            resp.sendRedirect(req.getContextPath() + "/login");
-            return;
+            return "redirect:/login";
         }
 
-        // Lấy dữ liệu từ biểu mẫu
-        String skinType = req.getParameter("skinType");
-        String[] skinConcernsArr = req.getParameterValues("skinConcerns");
-        String skinConcerns;
+        String skinConcerns = "";
         if (skinConcernsArr != null && skinConcernsArr.length > 0) {
             skinConcerns = String.join(",", skinConcernsArr);
-        } else {
-            skinConcerns = req.getParameter("skinConcerns");
         }
 
-        String ageRange = req.getParameter("ageRange");
-        String budgetRange = req.getParameter("budgetRange");
-        String allergies = req.getParameter("allergies");
-        String preferences = req.getParameter("preferences");
-
-        // Kiểm tra xem người dùng đã có hồ sơ chưa để cập nhật hoặc tạo mới
         SkinProfileModel existingProfile = skinProfileDAO.findByUserId(userId);
-
         if (existingProfile != null) {
             existingProfile.setSkinType(skinType);
             existingProfile.setSkinConcerns(skinConcerns);
@@ -93,11 +70,10 @@ public class SkinProfileController extends HttpServlet {
             skinProfileDAO.insert(newProfile);
         }
 
-        String redirect = req.getParameter("redirect");
         if ("home".equalsIgnoreCase(redirect)) {
-            resp.sendRedirect(req.getContextPath() + "/home?profileSuccess=true");
+            return "redirect:/home?profileSuccess=true";
         } else {
-            resp.sendRedirect(req.getContextPath() + "/skin-profile?saved=true");
+            return "redirect:/skin-profile?saved=true";
         }
     }
 }

@@ -1,4 +1,6 @@
 package com.javaweb.service.ai;
+import org.springframework.stereotype.Service;
+
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -19,6 +21,7 @@ import com.javaweb.util.ConfigUtil;
 /**
  * Service gọi trực tiếp Gemini REST API thông qua Apache HttpClient5
  */
+@Service
 public class GeminiApiService {
 
     private static final String DEFAULT_FALLBACK_RESPONSE = 

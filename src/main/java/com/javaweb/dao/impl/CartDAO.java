@@ -1,5 +1,7 @@
 package com.javaweb.dao.impl;
 
+import org.springframework.stereotype.Repository;
+
 import java.sql.Statement;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -8,6 +10,7 @@ import java.sql.ResultSet;
 import com.javaweb.dao.ICartDAO;
 import com.javaweb.model.CartModel;
 
+@Repository
 public class CartDAO implements ICartDAO{
 
 	@Override

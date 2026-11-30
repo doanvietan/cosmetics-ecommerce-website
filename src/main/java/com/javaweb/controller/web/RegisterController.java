@@ -1,93 +1,79 @@
 package com.javaweb.controller.web;
 
-import java.io.IOException;
-
-import javax.inject.Inject;
-import javax.servlet.ServletException;
-import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.javaweb.dao.IUserDAO;
 import com.javaweb.model.UserModel;
 import com.javaweb.util.PasswordUtil;
 
-@WebServlet("/register")
-public class RegisterController extends HttpServlet {
+@Controller
+public class RegisterController {
 
-    private static final long serialVersionUID = 1L;
-
-    @Inject
+    @Autowired
     private IUserDAO userDAO;
 
-    @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        req.getRequestDispatcher("/views/web/login.jsp").forward(req, resp);
+    @GetMapping("/register")
+    public String showRegister() {
+        return "web/login";
     }
 
-    @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        req.setCharacterEncoding("UTF-8");
-        String username = req.getParameter("username");
-        String email = req.getParameter("email");
-        String password = req.getParameter("password");
-        String confirmPassword = req.getParameter("confirmPassword");
-        String phone = req.getParameter("phone");
+    @PostMapping("/register")
+    public String processRegister(@RequestParam("username") String username,
+                                  @RequestParam("email") String email,
+                                  @RequestParam("password") String password,
+                                  @RequestParam(value = "confirmPassword", required = false) String confirmPassword,
+                                  @RequestParam(value = "phone", required = false) String phone,
+                                  @RequestParam(value = "phoneNumber", required = false) String phoneNumber,
+                                  @RequestParam(value = "address", required = false) String address,
+                                  Model model) {
         if (phone == null || phone.trim().isEmpty()) {
-            phone = req.getParameter("phoneNumber");
+            phone = phoneNumber;
         }
-        String address = req.getParameter("address");
 
-        // Giữ lại giá trị người dùng đã nhập để hiển thị lại nếu có lỗi
-        req.setAttribute("regUsername", username);
-        req.setAttribute("regEmail", email);
-        req.setAttribute("regPhone", phone);
-        req.setAttribute("regAddress", address);
+        model.addAttribute("regUsername", username);
+        model.addAttribute("regEmail", email);
+        model.addAttribute("regPhone", phone);
+        model.addAttribute("regAddress", address);
 
         if (username == null || username.trim().isEmpty()) {
-            req.setAttribute("registerError", "Vui lòng nhập tên đăng nhập!");
-            req.getRequestDispatcher("/views/web/login.jsp").forward(req, resp);
-            return;
+            model.addAttribute("registerError", "Vui lòng nhập tên đăng nhập!");
+            return "web/login";
         }
 
         if (email == null || email.trim().isEmpty()) {
-            req.setAttribute("registerError", "Vui lòng nhập địa chỉ email!");
-            req.getRequestDispatcher("/views/web/login.jsp").forward(req, resp);
-            return;
+            model.addAttribute("registerError", "Vui lòng nhập địa chỉ email!");
+            return "web/login";
         }
 
         if (password == null || password.trim().isEmpty()) {
-            req.setAttribute("registerError", "Vui lòng nhập mật khẩu!");
-            req.getRequestDispatcher("/views/web/login.jsp").forward(req, resp);
-            return;
+            model.addAttribute("registerError", "Vui lòng nhập mật khẩu!");
+            return "web/login";
         }
 
         if (confirmPassword != null && !password.equals(confirmPassword)) {
-            req.setAttribute("registerError", "Mật khẩu xác nhận không trùng khớp!");
-            req.getRequestDispatcher("/views/web/login.jsp").forward(req, resp);
-            return;
+            model.addAttribute("registerError", "Mật khẩu xác nhận không trùng khớp!");
+            return "web/login";
         }
 
-        // Kiểm tra xem tên đăng nhập hoặc email đã tồn tại chưa
         UserModel existingUser = userDAO.findByUsername(username.trim());
         if (existingUser != null) {
-            req.setAttribute("registerError", "Tên đăng nhập đã tồn tại, vui lòng chọn tên khác!");
-            req.getRequestDispatcher("/views/web/login.jsp").forward(req, resp);
-            return;
+            model.addAttribute("registerError", "Tên đăng nhập đã tồn tại, vui lòng chọn tên khác!");
+            return "web/login";
         }
 
         UserModel existingEmailUser = userDAO.findByUsernameOrEmail(email.trim());
         if (existingEmailUser != null) {
-            req.setAttribute("registerError", "Email này đã được sử dụng!");
-            req.getRequestDispatcher("/views/web/login.jsp").forward(req, resp);
-            return;
+            model.addAttribute("registerError", "Email này đã được sử dụng!");
+            return "web/login";
         }
 
-        // Băm mật khẩu bằng PasswordUtil (SHA-256)
         String hashedPassword = PasswordUtil.hashPassword(password);
 
-        // Khởi tạo UserModel mới với role "user"
         UserModel user = new UserModel();
         user.setUserName(username.trim());
         user.setEmail(email.trim());
@@ -98,7 +84,6 @@ public class RegisterController extends HttpServlet {
 
         userDAO.insertUser(user);
 
-        // Chuyển hướng đến trang đăng nhập với thông báo thành công
-        resp.sendRedirect(req.getContextPath() + "/login?message=register_success");
+        return "redirect:/login?message=register_success";
     }
 }

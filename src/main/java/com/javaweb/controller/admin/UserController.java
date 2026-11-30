@@ -1,41 +1,34 @@
 package com.javaweb.controller.admin;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import javax.inject.Inject;
-import javax.servlet.ServletException;
-import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.javaweb.dao.IUserDAO;
 import com.javaweb.model.UserModel;
 
-@WebServlet(urlPatterns = { "/admin-user" })
-public class UserController extends HttpServlet {
+@Controller("adminUserController")
+public class UserController {
 
-    private static final long serialVersionUID = 1L;
-
-    @Inject
+    @Autowired
     private IUserDAO userDAO;
 
-    @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        String userIdStr = req.getParameter("userId");
-        String action = req.getParameter("action");
-        String keyword = req.getParameter("keyword");
-
-        if ("delete".equalsIgnoreCase(action) && userIdStr != null) {
+    @GetMapping({"/admin-user", "/admin/users"})
+    public String listUsers(@RequestParam(value = "userId", required = false) Integer userId,
+                            @RequestParam(value = "action", required = false) String action,
+                            @RequestParam(value = "keyword", required = false) String keyword,
+                            Model model) {
+        if ("delete".equalsIgnoreCase(action) && userId != null) {
             try {
-                int userId = Integer.parseInt(userIdStr.trim());
                 userDAO.deleteUser(userId);
-                resp.sendRedirect("admin-user");
-                return;
-            } catch (NumberFormatException e) {
-                req.setAttribute("error", "ID người dùng không hợp lệ.");
+                return "redirect:/admin-user";
+            } catch (Exception e) {
+                model.addAttribute("error", "ID người dùng không hợp lệ.");
             }
         }
 
@@ -47,10 +40,10 @@ public class UserController extends HttpServlet {
                             || (u.getEmail() != null && u.getEmail().toLowerCase().contains(lower))
                             || (u.getPhoneNumber() != null && u.getPhoneNumber().contains(lower)))
                     .collect(Collectors.toList());
-            req.setAttribute("keyword", keyword.trim());
+            model.addAttribute("keyword", keyword.trim());
         }
 
-        req.setAttribute("UserList", users);
-        req.getRequestDispatcher("/views/admin/user.jsp").forward(req, resp);
+        model.addAttribute("UserList", users);
+        return "admin/user";
     }
 }

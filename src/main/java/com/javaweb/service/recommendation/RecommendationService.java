@@ -1,10 +1,12 @@
 package com.javaweb.service.recommendation;
+import org.springframework.stereotype.Service;
+
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import javax.inject.Inject;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import com.javaweb.dao.IProductDAO;
 import com.javaweb.dao.IRecommendationLogDAO;
@@ -17,18 +19,19 @@ import com.javaweb.util.JsonUtil;
 /**
  * Service điều phối gợi ý sản phẩm cho toàn bộ ứng dụng và ghi nhận nhật ký gợi ý
  */
+@Service
 public class RecommendationService {
 
-    @Inject
+    @Autowired
     private HybridEngine hybridEngine;
 
-    @Inject
+    @Autowired
     private ContentBasedEngine contentBasedEngine;
 
-    @Inject
+    @Autowired
     private IRecommendationLogDAO recommendationLogDAO;
 
-    @Inject
+    @Autowired
     private IProductDAO productDAO;
 
     /**

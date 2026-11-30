@@ -1,5 +1,7 @@
 package com.javaweb.dao.impl;
 
+import org.springframework.stereotype.Repository;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -12,6 +14,7 @@ import java.util.Map;
 import com.javaweb.dao.IUserBehaviorDAO;
 import com.javaweb.model.UserBehaviorModel;
 
+@Repository
 public class UserBehaviorDAO implements IUserBehaviorDAO {
 
     private UserBehaviorModel mapRow(ResultSet rs) throws SQLException {

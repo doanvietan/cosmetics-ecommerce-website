@@ -1,4 +1,6 @@
 package com.javaweb.service.recommendation;
+import org.springframework.stereotype.Service;
+
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -8,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import javax.inject.Inject;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import com.javaweb.dao.IUserBehaviorDAO;
 import com.javaweb.model.ProductModel;
@@ -20,15 +22,16 @@ import com.javaweb.util.ConfigUtil;
  * Kết hợp thông minh giữa Lọc theo nội dung (Content-Based) và Lọc cộng tác (Collaborative Filtering)
  * Xử lý bài toán khởi động lạnh (Cold-start Problem) linh hoạt
  */
+@Service
 public class HybridEngine {
 
-    @Inject
+    @Autowired
     private ContentBasedEngine contentBasedEngine;
 
-    @Inject
+    @Autowired
     private CollaborativeEngine collaborativeEngine;
 
-    @Inject
+    @Autowired
     private IUserBehaviorDAO userBehaviorDAO;
 
     /**
