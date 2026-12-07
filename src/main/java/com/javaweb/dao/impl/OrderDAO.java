@@ -18,17 +18,23 @@ public class OrderDAO implements IOrderDAO{
 
 	@Override
 	public int insertOrder(int userId, long totalAmount, String paymentMethod) {
+		return insertOrder(userId, totalAmount, paymentMethod, "processing");
+	}
+
+	@Override
+	public int insertOrder(int userId, long totalAmount, String paymentMethod, String status) {
 		int orderId = 0;
 		Connection con = DatabaseDAO.getConnection();
 		PreparedStatement statement = null;
 		ResultSet rs = null;
 		try {
-            String sql = "INSERT INTO orders (user_id, order_date, status, total_amount, payment_method) VALUES (?, NOW(), 'processing', ?, ?)";
+            String sql = "INSERT INTO orders (user_id, order_date, status, total_amount, payment_method) VALUES (?, NOW(), ?, ?, ?)";
             con.setAutoCommit(false);
 			statement = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
 			statement.setInt(1, userId);
-			statement.setLong(2, totalAmount);
-			statement.setString(3, paymentMethod);
+			statement.setString(2, status != null ? status : "processing");
+			statement.setLong(3, totalAmount);
+			statement.setString(4, paymentMethod);
 			statement.executeUpdate();
 			rs = statement.getGeneratedKeys();
 			if(rs.next()) {
@@ -46,10 +52,35 @@ public class OrderDAO implements IOrderDAO{
 		}		
 		return orderId;
 	}
+
+	@Override
+	public OrderModel findById(int orderId) {
+		String sql = "SELECT * FROM orders WHERE order_id = ? LIMIT 1";
+		try (Connection conn = DatabaseDAO.getConnection();
+		     PreparedStatement ps = conn.prepareStatement(sql)) {
+			ps.setInt(1, orderId);
+			try (ResultSet rs = ps.executeQuery()) {
+				if (rs.next()) {
+					OrderModel order = new OrderModel();
+					order.setOrderId(rs.getInt("order_id"));
+					order.setUserId(rs.getInt("user_id"));
+					order.setOrderDate(rs.getTimestamp("order_date"));
+					order.setStatus(rs.getString("status"));
+					order.setTotalAmount(rs.getLong("total_amount"));
+					order.setPaymentMethod(rs.getString("payment_method"));
+					order.setOrderItem(getOrderItemsByOrderId(order.getOrderId()));
+					return order;
+				}
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return null;
+	}
 	
 	public List<OrderModel> getOrdersByUserId(int userId) {
 	    List<OrderModel> orders = new ArrayList<>();
-	    String sql = "SELECT * FROM orders WHERE user_id = ?";
+	    String sql = "SELECT * FROM orders WHERE user_id = ? ORDER BY order_date DESC, order_id DESC";
 	    try (Connection conn = DatabaseDAO.getConnection();
 	         PreparedStatement ps = conn.prepareStatement(sql)) {
 	        ps.setInt(1, userId);
@@ -73,8 +104,7 @@ public class OrderDAO implements IOrderDAO{
 	
 	public List<OrderModel> getAllOrders() {
 	    List<OrderModel> orders = new ArrayList<>();
-	    String sql = "SELECT * FROM orders" +
-				" ORDER BY order_id DESC";
+	    String sql = "SELECT * FROM orders ORDER BY order_date DESC, order_id DESC";
 		try (Connection conn = DatabaseDAO.getConnection();
 	         PreparedStatement ps = conn.prepareStatement(sql)) {
 	        ResultSet rs = ps.executeQuery();

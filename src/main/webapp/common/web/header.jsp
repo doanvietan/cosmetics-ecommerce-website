@@ -24,7 +24,7 @@
 <link rel="stylesheet"
 	href="<c:url value='/template/web/css/helper.css'/>">
 <link rel="stylesheet"
-	href="<c:url value='/template/web/css/style.css'/>">
+	href="<c:url value='/template/web/css/style.css?v=20261208'/>">
 
 <!-- Modernizr -->
 <script src="<c:url value='/assets/js/vendor/modernizr-2.8.3.min.js'/>"></script>
@@ -125,8 +125,8 @@
 							</div>
 						</div>
 						<div class="header-cart">
-							<a href="<c:url value='/cart'/>"><i
-								class="fa fa-shopping-cart"></i></a>
+							<a href="<c:url value='/cart'/>" title="Giỏ hàng"><i
+								class="fa fa-shopping-cart"></i><span id="header-cart-badge" style="${empty cartItemCount || cartItemCount == 0 ? 'display:none;' : ''}">${not empty cartItemCount ? cartItemCount : 0}</span></a>
 						</div>
 					</div>
 					<!--Search Cart End-->

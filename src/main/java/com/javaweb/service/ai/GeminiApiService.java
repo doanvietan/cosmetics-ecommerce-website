@@ -3,15 +3,20 @@ import org.springframework.stereotype.Service;
 
 
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.apache.hc.client5.http.classic.methods.HttpPost;
+import org.apache.hc.client5.http.config.RequestConfig;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.core5.http.ContentType;
 import org.apache.hc.core5.http.io.entity.EntityUtils;
 import org.apache.hc.core5.http.io.entity.StringEntity;
+import org.apache.hc.core5.util.Timeout;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -24,11 +29,13 @@ import com.javaweb.util.ConfigUtil;
 @Service
 public class GeminiApiService {
 
+    public static final String FALLBACK_ERROR_PREFIX = "Xin lỗi, hệ thống tư vấn AI đang bận hoặc gặp sự cố kết nối";
+
     private static final String DEFAULT_FALLBACK_RESPONSE = 
         "{\"message\": \"Xin lỗi, hệ thống tư vấn AI đang bận hoặc gặp sự cố kết nối. Vui lòng thử lại sau ít phút.\", \"recommended_product_ids\": [], \"follow_up_question\": \"Bạn có muốn tìm hiểu sản phẩm nào khác không?\"}";
 
     /**
-     * Gửi yêu cầu sinh nội dung tới Gemini REST API
+     * Gửi yêu cầu sinh nội dung tới Gemini REST API (có tự động fallback model dự phòng khi quá tải)
      *
      * @param systemPrompt Lời nhắc hệ thống (chỉ thị vai trò, quy tắc, dữ liệu sản phẩm)
      * @param userMessage  Tin nhắn người dùng hiện tại
@@ -43,12 +50,50 @@ public class GeminiApiService {
         }
 
         String baseUrl = ConfigUtil.get("gemini.api.url", "https://generativelanguage.googleapis.com/v1beta/models");
-        String model = ConfigUtil.get("gemini.model", "gemini-2.0-flash");
+        String primaryModel = ConfigUtil.get("gemini.model", "gemini-2.5-flash");
+        String fallbackConfig = ConfigUtil.get("gemini.fallback.models", "gemini-2.5-flash-lite,gemini-flash-latest");
         int maxTokens = ConfigUtil.getInt("gemini.max.tokens", 2048);
 
-        String endpointUrl = baseUrl + "/" + model + ":generateContent?key=" + apiKey.trim();
+        // Xây dựng danh sách model ưu tiên: model chính -> các model dự phòng
+        Set<String> modelCandidates = new LinkedHashSet<>();
+        if (primaryModel != null && !primaryModel.trim().isEmpty()) {
+            modelCandidates.add(primaryModel.trim());
+        }
+        if (fallbackConfig != null && !fallbackConfig.trim().isEmpty()) {
+            for (String m : fallbackConfig.split(",")) {
+                if (m != null && !m.trim().isEmpty()) {
+                    modelCandidates.add(m.trim());
+                }
+            }
+        }
+        modelCandidates.add("gemini-2.5-flash");
 
-        // Xây dựng JSON body
+        JsonObject requestBody = buildRequestBody(systemPrompt, userMessage, chatHistory, maxTokens);
+
+        RequestConfig requestConfig = RequestConfig.custom()
+                .setConnectionRequestTimeout(Timeout.ofSeconds(10))
+                .setResponseTimeout(Timeout.ofSeconds(25))
+                .build();
+
+        try (CloseableHttpClient httpClient = HttpClients.custom()
+                .setDefaultRequestConfig(requestConfig)
+                .build()) {
+            for (String model : modelCandidates) {
+                String endpointUrl = baseUrl + "/" + model + ":generateContent?key=" + apiKey.trim();
+                String result = callSingleModel(httpClient, endpointUrl, model, requestBody);
+                if (result != null && !result.trim().isEmpty()) {
+                    return result;
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("[GeminiApiService] Ngoại lệ khi khởi tạo HttpClient: " + e.getMessage());
+            e.printStackTrace();
+        }
+
+        return DEFAULT_FALLBACK_RESPONSE;
+    }
+
+    private JsonObject buildRequestBody(String systemPrompt, String userMessage, List<Map<String, String>> chatHistory, int maxTokens) {
         JsonObject requestBody = new JsonObject();
 
         // 1. system_instruction
@@ -62,10 +107,8 @@ public class GeminiApiService {
             requestBody.add("system_instruction", sysInstruction);
         }
 
-        // 2. contents
+        // 2. contents (lọc bỏ các câu fallback lỗi cũ để không làm nhiễu ngữ cảnh)
         JsonArray contents = new JsonArray();
-
-        // Thêm lịch sử hội thoại nếu có
         if (chatHistory != null) {
             for (Map<String, String> item : chatHistory) {
                 if (item == null) continue;
@@ -75,8 +118,8 @@ public class GeminiApiService {
                     content = item.get("message");
                 }
                 if (content == null || content.trim().isEmpty()) continue;
+                if (content.contains(FALLBACK_ERROR_PREFIX)) continue;
 
-                // Chuẩn hóa role cho Gemini API: 'user' hoặc 'model'
                 String geminiRole = ("assistant".equalsIgnoreCase(role) || "model".equalsIgnoreCase(role)) ? "model" : "user";
 
                 JsonObject turn = new JsonObject();
@@ -90,7 +133,6 @@ public class GeminiApiService {
             }
         }
 
-        // Thêm tin nhắn hiện tại của người dùng
         if (userMessage != null && !userMessage.trim().isEmpty()) {
             JsonObject currentTurn = new JsonObject();
             currentTurn.addProperty("role", "user");
@@ -104,28 +146,32 @@ public class GeminiApiService {
 
         requestBody.add("contents", contents);
 
-        // 3. generationConfig
+        // 3. generationConfig (ép trả về JSON thuần túy)
         JsonObject genConfig = new JsonObject();
         genConfig.addProperty("temperature", 0.7);
         genConfig.addProperty("maxOutputTokens", maxTokens);
+        genConfig.addProperty("responseMimeType", "application/json");
         requestBody.add("generationConfig", genConfig);
 
-        // Gọi HTTP POST bằng Apache HttpClient 5
-        try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
+        return requestBody;
+    }
+
+    private String callSingleModel(CloseableHttpClient httpClient, String endpointUrl, String model, JsonObject requestBody) {
+        try {
             HttpPost postRequest = new HttpPost(endpointUrl);
             postRequest.setHeader("Content-Type", "application/json; charset=UTF-8");
             postRequest.setEntity(new StringEntity(requestBody.toString(), ContentType.APPLICATION_JSON));
 
             String responseText = httpClient.execute(postRequest, response -> {
                 int statusCode = response.getCode();
-                String body = response.getEntity() != null 
-                    ? EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8) 
-                    : "";
+                String body = response.getEntity() != null
+                        ? EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8)
+                        : "";
 
                 if (statusCode >= 200 && statusCode < 300) {
                     return body;
                 } else {
-                    System.err.println("[GeminiApiService] Lỗi HTTP " + statusCode + ": " + body);
+                    System.err.println("[GeminiApiService] Model " + model + " lỗi HTTP " + statusCode + ": " + body);
                     return null;
                 }
             });
@@ -152,10 +198,8 @@ public class GeminiApiService {
                 }
             }
         } catch (Exception e) {
-            System.err.println("[GeminiApiService] Ngoại lệ khi gọi Gemini API: " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("[GeminiApiService] Ngoại lệ khi gọi model " + model + ": " + e.getMessage());
         }
-
-        return DEFAULT_FALLBACK_RESPONSE;
+        return null;
     }
 }

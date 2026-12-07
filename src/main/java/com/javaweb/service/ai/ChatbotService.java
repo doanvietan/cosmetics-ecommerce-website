@@ -126,7 +126,9 @@ public class ChatbotService {
         }
 
         // 8. Lưu tin nhắn của người dùng và phản hồi của trợ lý vào cơ sở dữ liệu
-        if (userId > 0 && sessionId != null && !sessionId.trim().isEmpty()) {
+        // Không lưu nếu phản hồi là thông báo lỗi fallback để tránh làm bẩn lịch sử hội thoại
+        boolean isFallbackError = message != null && message.startsWith(GeminiApiService.FALLBACK_ERROR_PREFIX);
+        if (!isFallbackError && userId > 0 && sessionId != null && !sessionId.trim().isEmpty()) {
             try {
                 // Lưu tin nhắn user
                 AIChatMessageModel userMsgModel = new AIChatMessageModel(

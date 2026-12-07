@@ -215,8 +215,15 @@
 							}
 
 							if (typeof res.totalItems !== 'undefined') {
-								var badge = document.querySelector('.header-cart a span');
-								if (badge) badge.textContent = res.totalItems;
+								if (window.updateHeaderCartBadge) {
+									window.updateHeaderCartBadge(res.totalItems);
+								} else {
+									var badge = document.querySelector('.header-cart a span');
+									if (badge) {
+										badge.textContent = res.totalItems;
+										badge.style.display = res.totalItems > 0 ? 'inline-block' : 'none';
+									}
+								}
 							}
 						} else {
 							if (window.showAppToast) {

@@ -1745,18 +1745,20 @@ header.header.is-sticky .header-bottom {
 
 .header-cart>a span {
   position: absolute;
-  right: 0;
-  top: -10px;
-  background-color: #ff5501;
-  width: 18px;
-  height: 18px;
+  right: -7px;
+  top: -7px;
+  background-color: #e91e63;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
   color: #ffffff;
-  border: 1px solid;
-  border-radius: 50%;
+  border: 2px solid #ffffff;
+  border-radius: 10px;
   text-align: center;
-  font-size: 12px;
-  line-height: 15px;
-  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  box-shadow: 0 2px 6px rgba(233, 30, 99, 0.35);
 }
 
 .header-cart:hover .header-cart-dropdown {
@@ -5330,14 +5332,19 @@ a.popup-img {
   background: none;
   border: 1px solid #ededed;
   color: #333333;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   font-size: 14px;
-  font-weight: normal;
-  height: 45px;
-  line-height: 43px;
+  font-weight: 500;
+  height: 44px;
+  line-height: 1;
   text-align: center;
-  width: 170px;
-  border-radius: 0;
+  width: auto;
+  min-width: 175px;
+  padding: 0 20px;
+  border-radius: 6px;
   -webkit-transition: .3s ease;
   -o-transition: .3s ease;
   transition: .3s ease;
@@ -5371,12 +5378,8 @@ a.popup-img {
 }
 
 .wishlist-compare-btn a.wishlist-btn:before {
-  content: '\f08a';
-  display: inline-block;
-  font-family: FontAwesome;
-  font-size: 16px;
-  margin-right: 5px;
-  vertical-align: top;
+  content: none;
+  display: none;
 }
 
 .wishlist-compare-btn a:hover {

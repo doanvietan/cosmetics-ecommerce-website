@@ -7,7 +7,21 @@
 <title>Single-Product</title>
 </head>
 <style>
-
+.wishlist-compare-btn a.wishlist-btn::before,
+.wishlist-compare-btn a.wishlist-btn:before {
+	content: none !important;
+	display: none !important;
+}
+.wishlist-compare-btn a.wishlist-btn {
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	width: auto !important;
+	min-width: 180px;
+	padding: 0 20px;
+	border-radius: 6px;
+}
 </style>
 <body>
 <body>
@@ -46,13 +60,32 @@
 					<!--Product Details Content Start-->
 					<div class="product-details-content">
 						<h2>${product.productName}</h2>
-						<div class="single-product-reviews" id="top-product-stars">
-							<c:forEach begin="1" end="${roundedRating}">
-								<i class="fa fa-star"></i>
-							</c:forEach>
-							<c:forEach begin="1" end="${5 - roundedRating}">
-								<i class="fa fa-star-o"></i>
-							</c:forEach>
+						<div class="single-product-reviews d-flex align-items-center" id="top-product-stars" style="gap: 8px; margin-bottom: 12px;">
+							<span class="top-stars-icons" style="color: #ffb400; font-size: 16px; letter-spacing: 1px;">
+								<c:forEach var="i" begin="1" end="5">
+									<c:choose>
+										<c:when test="${averageRating >= i - 0.25}">
+											<i class="fa fa-star"></i>
+										</c:when>
+										<c:when test="${averageRating >= i - 0.75}">
+											<i class="fa fa-star-half-o"></i>
+										</c:when>
+										<c:otherwise>
+											<i class="fa fa-star-o"></i>
+										</c:otherwise>
+									</c:choose>
+								</c:forEach>
+							</span>
+							<span id="top-rating-summary" style="font-size: 14px; color: #555; font-weight: 600;">
+								<c:choose>
+									<c:when test="${reviewCount > 0}">
+										<strong style="color: #e91e63;">${averageRatingFormatted}</strong>/5 (<span class="review-count-number">${reviewCount}</span> đánh giá)
+									</c:when>
+									<c:otherwise>
+										Chưa có đánh giá
+									</c:otherwise>
+								</c:choose>
+							</span>
 						</div>
 						<div class="single-product-price">
 							<span class="price new-price" style="color: #e91e63; font-size: 24px; font-weight: 700;">
@@ -75,7 +108,14 @@
 							</form>
 						</div>
 						<div class="wishlist-compare-btn">
-							<a href="${pageContext.request.contextPath}/wishlist?action=add&productId=${productId}" class="wishlist-btn btn-wishlist-ajax" data-product-id="${productId}" onclick="return handleWishlistGlobal(event, this, '${productId}');"><i class="fa fa-heart-o"></i> Thêm vào yêu thích</a>
+							<a href="${pageContext.request.contextPath}/wishlist?action=${isWishlisted ? 'remove' : 'add'}&productId=${productId}"
+							   class="wishlist-btn btn-wishlist-ajax"
+							   data-product-id="${productId}"
+							   data-wishlisted="${isWishlisted}"
+							   onclick="return handleWishlistGlobal(event, this, '${productId}');">
+								<i class="fa ${isWishlisted ? 'fa-heart' : 'fa-heart-o'}" style="${isWishlisted ? 'color: #e91e63;' : ''}"></i>
+								<span>${isWishlisted ? 'Đã yêu thích' : 'Thêm vào yêu thích'}</span>
+							</a>
 						</div>
 						<div class="product-meta">
 							<span class="posted-in"> Categories: <a href="#">Accessories</a>,
@@ -102,10 +142,20 @@
 									<!-- Review Stats Summary -->
 									<div class="row mb-40">
 										<div class="col-md-4 text-center p-4 border rounded" style="background: #fafafa;">
-											<h1 style="font-size: 48px; font-weight: 800; color: #e91e63; margin-bottom: 0;" id="rating-avg-number">${roundedRating}.0</h1>
+											<h1 style="font-size: 48px; font-weight: 800; color: #e91e63; margin-bottom: 0;" id="rating-avg-number">${averageRatingFormatted}</h1>
 											<div class="rating my-2" style="color: #ffb400; font-size: 18px;" id="rating-avg-stars">
 												<c:forEach var="i" begin="1" end="5">
-													<i class="fa ${i <= roundedRating ? 'fa-star' : 'fa-star-o'}"></i>
+													<c:choose>
+														<c:when test="${averageRating >= i - 0.25}">
+															<i class="fa fa-star"></i>
+														</c:when>
+														<c:when test="${averageRating >= i - 0.75}">
+															<i class="fa fa-star-half-o"></i>
+														</c:when>
+														<c:otherwise>
+															<i class="fa fa-star-o"></i>
+														</c:otherwise>
+													</c:choose>
 												</c:forEach>
 											</div>
 											<p class="text-muted mb-0">Dựa trên <span class="review-count-number">${reviewCount}</span> lượt đánh giá</p>
@@ -217,7 +267,7 @@
 				<div class="row">
 					<div class="col-12">
 						<div class="section-title text-center mb-40">
-							<span class="sub-title" style="color: #e83a6f; font-weight: 600;"><i class="fa fa-magic"></i> AI Gợi Ý</span>
+							<span class="sub-title" style="color: #e83a6f; font-weight: 600;"><i class="fa fa-magic"></i></span>
 							<h2>Sản Phẩm Tương Tự</h2>
 						</div>
 					</div>
@@ -370,17 +420,31 @@
 							var countEls = document.querySelectorAll('.review-count-number');
 							countEls.forEach(function(el) { el.textContent = res.reviewCount; });
 
+							var avgVal = parseFloat(res.averageRating);
+							if (isNaN(avgVal)) avgVal = parseFloat(res.roundedRating) || 0;
+							var avgFormatted = res.averageRating || avgVal.toFixed(1);
+
 							var avgNum = document.getElementById('rating-avg-number');
-							if (avgNum) avgNum.textContent = res.roundedRating + '.0';
+							if (avgNum) avgNum.textContent = avgFormatted;
 
 							var avgStars = '';
 							for (var s = 1; s <= 5; s++) {
-								avgStars += '<i class="fa ' + (s <= res.roundedRating ? 'fa-star' : 'fa-star-o') + '"></i> ';
+								if (avgVal >= s - 0.25) {
+									avgStars += '<i class="fa fa-star"></i> ';
+								} else if (avgVal >= s - 0.75) {
+									avgStars += '<i class="fa fa-star-half-o"></i> ';
+								} else {
+									avgStars += '<i class="fa fa-star-o"></i> ';
+								}
 							}
 							var avgStarsEl = document.getElementById('rating-avg-stars');
 							if (avgStarsEl) avgStarsEl.innerHTML = avgStars;
-							var topStarsEl = document.getElementById('top-product-stars');
-							if (topStarsEl) topStarsEl.innerHTML = avgStars;
+							var topStarsIcons = document.querySelector('#top-product-stars .top-stars-icons');
+							if (topStarsIcons) topStarsIcons.innerHTML = avgStars;
+							var topRatingSummary = document.getElementById('top-rating-summary');
+							if (topRatingSummary) {
+								topRatingSummary.innerHTML = '<strong style="color: #e91e63;">' + avgFormatted + '</strong>/5 (<span class="review-count-number">' + res.reviewCount + '</span> đánh giá)';
+							}
 
 							if (window.showAppToast) {
 								window.showAppToast('Gửi đánh giá thành công!', 'success');
@@ -454,10 +518,16 @@
 							if (window.showAppToast) {
 								window.showAppToast('Đã thêm ' + quantity + ' sản phẩm vào giỏ hàng!', 'success');
 							}
-							var cartBadge = document.querySelector('.header-cart a span');
-							if (cartBadge) {
-								var currentCount = parseInt(cartBadge.textContent) || 0;
-								cartBadge.textContent = currentCount + parseInt(quantity);
+							if (typeof res.totalItems !== 'undefined' && window.updateHeaderCartBadge) {
+								window.updateHeaderCartBadge(res.totalItems);
+							} else {
+								var cartBadge = document.getElementById('header-cart-badge') || document.querySelector('.header-cart a span');
+								if (cartBadge) {
+									var currentCount = parseInt(cartBadge.textContent) || 0;
+									var nextCount = currentCount + parseInt(quantity);
+									cartBadge.textContent = nextCount;
+									cartBadge.style.display = nextCount > 0 ? 'inline-block' : 'none';
+								}
 							}
 						} else {
 							if (window.showAppToast) {

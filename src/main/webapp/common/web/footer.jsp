@@ -1,4 +1,5 @@
 
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <footer class="footer-section section bg-dark">
 
     <!--Footer Top start-->
@@ -132,14 +133,24 @@ window.showAppToast = function(message, type) {
     }, 3500);
 };
 
+window.updateHeaderCartBadge = function(count) {
+    var badge = document.getElementById('header-cart-badge') || document.querySelector('.header-cart a span');
+    if (!badge) return;
+    var num = parseInt(count, 10) || 0;
+    badge.textContent = num;
+    badge.style.display = num > 0 ? 'inline-block' : 'none';
+};
+
 window.handleWishlistGlobal = function(event, element, productId) {
     if (event) {
         event.preventDefault();
         event.stopPropagation();
     }
     var ctx = '${pageContext.request.contextPath}';
+    var isCurrentlyWishlisted = element && element.getAttribute('data-wishlisted') === 'true';
+    var action = isCurrentlyWishlisted ? 'remove' : 'add';
     var xhr = new XMLHttpRequest();
-    xhr.open('GET', ctx + '/wishlist?action=add&productId=' + encodeURIComponent(productId) + '&ajax=true', true);
+    xhr.open('GET', ctx + '/wishlist?action=' + action + '&productId=' + encodeURIComponent(productId) + '&ajax=true', true);
     xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
     xhr.onreadystatechange = function() {
         if (xhr.readyState === 4) {
@@ -147,19 +158,25 @@ window.handleWishlistGlobal = function(event, element, productId) {
                 try {
                     var res = JSON.parse(xhr.responseText);
                     if (res.success) {
-                        window.showAppToast(res.message || 'Đã thêm vào danh sách yêu thích!', 'success');
+                        var added = (res.action !== 'remove');
+                        window.showAppToast(res.message || (added ? 'Đã thêm vào danh sách yêu thích!' : 'Đã xóa khỏi danh sách yêu thích!'), added ? 'success' : 'info');
                         if (element) {
+                            element.setAttribute('data-wishlisted', added ? 'true' : 'false');
                             var icon = element.querySelector('i');
                             if (icon) {
-                                icon.className = 'fa fa-heart';
-                                icon.style.color = '#ff2d55';
+                                icon.className = added ? 'fa fa-heart' : 'fa fa-heart-o';
+                                icon.style.color = added ? '#e91e63' : '';
+                            }
+                            var labelSpan = element.querySelector('span');
+                            if (labelSpan && element.classList.contains('wishlist-btn')) {
+                                labelSpan.textContent = added ? 'Đã yêu thích' : 'Thêm vào yêu thích';
                             }
                         }
                     } else {
-                        window.showAppToast(res.message || 'Không thể thêm sản phẩm!', 'warning');
+                        window.showAppToast(res.message || 'Không thể cập nhật danh sách yêu thích!', 'warning');
                     }
                 } catch(e) {
-                    window.showAppToast('Đã thêm vào danh sách yêu thích!', 'success');
+                    window.showAppToast('Đã cập nhật danh sách yêu thích!', 'success');
                 }
             } else if (xhr.status === 401) {
                 window.showAppToast('Vui lòng đăng nhập để lưu sản phẩm yêu thích!', 'warning');

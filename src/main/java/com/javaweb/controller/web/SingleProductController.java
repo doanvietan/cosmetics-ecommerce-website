@@ -19,6 +19,7 @@ import com.google.gson.JsonObject;
 import com.javaweb.dao.ICartDAO;
 import com.javaweb.dao.IProductDAO;
 import com.javaweb.dao.IReviewDAO;
+import com.javaweb.dao.IWishlistDAO;
 import com.javaweb.model.CartModel;
 import com.javaweb.model.ProductModel;
 import com.javaweb.model.ReviewModel;
@@ -40,14 +41,19 @@ public class SingleProductController {
     private IReviewDAO reviewDAO;
 
     @Autowired
+    private IWishlistDAO wishlistDAO;
+
+    @Autowired
     private RecommendationService recommendationService;
 
     @GetMapping({"/single-product", "/singleproduct"})
-    public String showProduct(@RequestParam("productId") int productId, Model model) {
+    public String showProduct(@RequestParam("productId") int productId,
+                              HttpSession session,
+                              Model model) {
         ProductModel product = productDAO.productFindById(productId);
         List<ReviewModel> reviews = reviewDAO.findByProductId(productId);
 
-        double averageRating = 0;
+        double averageRating = 0.0;
         int roundedRating = 0;
 
         if (reviews != null && !reviews.isEmpty()) {
@@ -59,8 +65,17 @@ public class SingleProductController {
             roundedRating = (int) Math.round(averageRating);
         }
 
+        boolean isWishlisted = false;
+        Integer userId = (session != null) ? (Integer) session.getAttribute("userId") : null;
+        if (userId != null) {
+            isWishlisted = wishlistDAO.exists(userId, productId);
+        }
+
+        model.addAttribute("averageRating", averageRating);
+        model.addAttribute("averageRatingFormatted", String.format(Locale.US, "%.1f", averageRating));
         model.addAttribute("roundedRating", roundedRating);
         model.addAttribute("reviewCount", reviews != null ? reviews.size() : 0);
+        model.addAttribute("isWishlisted", isWishlisted);
         model.addAttribute("productId", productId);
         model.addAttribute("product", product);
         model.addAttribute("reviews", reviews);
@@ -135,6 +150,7 @@ public class SingleProductController {
                 resObj.addProperty("reviewDate", reviewDateStr);
                 resObj.addProperty("reviewCount", count);
                 resObj.addProperty("averageRating", String.format(Locale.US, "%.1f", avg));
+                resObj.addProperty("averageRatingValue", avg);
                 resObj.addProperty("roundedRating", rounded);
 
                 return ResponseEntity.ok()
@@ -151,11 +167,13 @@ public class SingleProductController {
             cartDAO.cartInsert(cartModel);
 
             if (isAjax) {
+                int totalItems = cartDAO.getCartTotalQuantity(userId);
                 JsonObject res = new JsonObject();
                 res.addProperty("success", true);
                 res.addProperty("message", "Đã thêm sản phẩm vào giỏ hàng thành công!");
                 res.addProperty("productId", productId);
                 res.addProperty("quantity", quantity);
+                res.addProperty("totalItems", totalItems);
                 return ResponseEntity.ok()
                         .header("Content-Type", "application/json;charset=UTF-8")
                         .body(res.toString());

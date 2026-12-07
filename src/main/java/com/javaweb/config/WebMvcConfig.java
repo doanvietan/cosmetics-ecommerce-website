@@ -51,7 +51,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
         // User authentication for protected user routes
         registry.addInterceptor(userAuthInterceptor)
-                .addPathPatterns("/checkout", "/skin-profile", "/order");
+                .addPathPatterns("/checkout", "/skin-profile", "/order", "/payment/**");
 
         // Behavior tracking for product views
         registry.addInterceptor(userBehaviorInterceptor)

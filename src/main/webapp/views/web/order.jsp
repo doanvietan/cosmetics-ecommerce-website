@@ -35,18 +35,27 @@
 
 				<c:choose>
 					<c:when test="${order.status eq 'completed'}">
-						<div class="card-header bg-success text-white font-weight-bold">
-							<div class="h5">Order #${order.orderId}</div>
+						<div class="card-header bg-success text-white font-weight-bold d-flex justify-content-between align-items-center">
+							<div class="h5 mb-0">Order #${order.orderId}</div>
 						</div>
 					</c:when>
 					<c:when test="${order.status eq 'canceled'}">
-						<div class="card-header bg-danger text-white font-weight-bold">
-							<div class="h5">Order #${order.orderId}</div>
+						<div class="card-header bg-danger text-white font-weight-bold d-flex justify-content-between align-items-center">
+							<div class="h5 mb-0">Order #${order.orderId}</div>
+						</div>
+					</c:when>
+					<c:when test="${order.status eq 'pending_payment'}">
+						<div class="card-header bg-info text-white font-weight-bold d-flex justify-content-between align-items-center">
+							<div class="h5 mb-0">Order #${order.orderId}</div>
+							<a href="${pageContext.request.contextPath}/payment/bank?orderId=${order.orderId}"
+							   class="btn btn-sm btn-light font-weight-bold" style="color: #e91e63; border-radius: 8px;">
+								<i class="fa fa-qrcode mr-1"></i> Thanh toán QR ngay
+							</a>
 						</div>
 					</c:when>
 					<c:otherwise>
-						<div class="card-header bg-warning text-dark font-weight-bold">
-							<div class="h5">Order #${order.orderId}</div>
+						<div class="card-header bg-warning text-dark font-weight-bold d-flex justify-content-between align-items-center">
+							<div class="h5 mb-0">Order #${order.orderId}</div>
 						</div>
 					</c:otherwise>
 				</c:choose>
@@ -60,13 +69,16 @@
 							<strong>Trạng Thái:</strong>
 							<c:choose>
 								<c:when test="${order.status eq 'completed'}">
-									<span class="badge badge-success">${order.status}</span>
+									<span class="badge badge-success">Hoàn thành</span>
 								</c:when>
 								<c:when test="${order.status eq 'canceled'}">
-									<span class="badge badge-danger">${order.status}</span>
+									<span class="badge badge-danger">Đã hủy</span>
+								</c:when>
+								<c:when test="${order.status eq 'pending_payment'}">
+									<span class="badge badge-info">Chờ thanh toán QR</span>
 								</c:when>
 								<c:otherwise>
-									<span class="badge badge-warning">${order.status}</span>
+									<span class="badge badge-warning">Đang xử lý</span>
 								</c:otherwise>
 							</c:choose>
 

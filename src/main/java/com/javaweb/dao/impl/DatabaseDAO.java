@@ -40,7 +40,7 @@ public class DatabaseDAO {
 			}
 		}
 		try {
-			String url = "jdbc:mysql://127.0.0.1:3306/dacs2?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8";
+			String url = "jdbc:mysql://127.0.0.1:3306/cosmetics_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8";
 			String user = "root";
 			String pass = "";
 			return DriverManager.getConnection(url, user, pass);
