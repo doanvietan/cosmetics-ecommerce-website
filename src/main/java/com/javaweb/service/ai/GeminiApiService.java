@@ -43,7 +43,10 @@ public class GeminiApiService {
      * @return Chuỗi phản hồi từ Gemini API (thường là chuỗi JSON hoặc văn bản)
      */
     public String generateContent(String systemPrompt, String userMessage, List<Map<String, String>> chatHistory) {
-        String apiKey = ConfigUtil.get("gemini.api.key", "");
+        String apiKey = System.getenv("GEMINI_API_KEY");
+        if (apiKey == null || apiKey.trim().isEmpty()) {
+            apiKey = ConfigUtil.get("gemini.api.key", "");
+        }
         if (apiKey == null || apiKey.trim().isEmpty() || "YOUR_GEMINI_API_KEY_HERE".equals(apiKey.trim())) {
             System.err.println("[GeminiApiService] Gemini API Key chưa được cấu hình hợp lệ trong config.properties.");
             return "{\"message\": \"Xin chào! Tôi là trợ lý AI TheFace Shop. Hiện tại hệ thống chưa được kích hoạt khóa Gemini API. Vui lòng liên hệ quản trị viên.\", \"recommended_product_ids\": [], \"follow_up_question\": \"Bạn cần hỗ trợ gì khác không?\"}";
