@@ -7,4 +7,5 @@ public interface ICartDAO {
 	boolean cartDelete(int userId, int productId);
     boolean cartUpdateQuantity(int userId, int productId, int newQuantity, int productQuantity);
     boolean clearCart(int userId);
+    int getCartTotalQuantity(int userId);
 }

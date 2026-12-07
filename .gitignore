@@ -1,17 +1,46 @@
+# Build & Maven
 target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+!/.mvn/wrapper/maven-wrapper.jar
+
+# IDEs & Editors
 .idea/
+*.iws
 *.iml
+*.ipr
+out/
 .classpath
 .project
 .settings/
+.metadata/
+.smarttomcat/
+.vscode/
+*.swp
+*.swo
+
+# OS Files
 .DS_Store
-
-# Logs
-*.log
-
-# Mac
 .AppleDouble
 .LSOverride
+Thumbs.db
+Desktop.ini
 
-# IntelliJ
-out/
+# Logs & Temp
+*.log
+logs/
+*.tmp
+*.bak
+
+# Local Environment & Secrets
+.env
+.env.*
+*.local.properties
+src/main/resources/application-local.properties
+src/main/resources/config-local.properties

@@ -1,5 +1,7 @@
 package com.javaweb.dao.impl;
 
+import org.springframework.stereotype.Repository;
+
 import java.sql.Statement;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -8,6 +10,7 @@ import java.sql.ResultSet;
 import com.javaweb.dao.ICartDAO;
 import com.javaweb.model.CartModel;
 
+@Repository
 public class CartDAO implements ICartDAO{
 
 	@Override
@@ -111,6 +114,21 @@ public class CartDAO implements ICartDAO{
 	    return false;
 	}
 
-	
+	@Override
+	public int getCartTotalQuantity(int userId) {
+		String sql = "SELECT COALESCE(SUM(cart_quantity), 0) AS total_qty FROM carts WHERE user_id = ? AND cart_quantity > 0";
+		try (Connection connection = DatabaseDAO.getConnection();
+		     PreparedStatement statement = connection.prepareStatement(sql)) {
+			statement.setInt(1, userId);
+			try (ResultSet rs = statement.executeQuery()) {
+				if (rs.next()) {
+					return rs.getInt("total_qty");
+				}
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return 0;
+	}
 
 }

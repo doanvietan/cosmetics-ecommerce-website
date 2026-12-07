@@ -1,96 +1,165 @@
 package com.javaweb.controller.web;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
-import javax.inject.Inject;
-import javax.servlet.ServletException;
-import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 
+import com.google.gson.JsonObject;
 import com.javaweb.dao.ICartDAO;
 import com.javaweb.dao.IProductDAO;
 import com.javaweb.dao.IProductInCartDAO;
-@WebServlet(urlPatterns = {"/cart"})
-public class CartController extends HttpServlet{
-	private static final long serialVersionUID = 1L;
-	@Inject
-	private IProductInCartDAO productInCartDAO;
-	@Inject
-	private ICartDAO cartDAO;
-	@Inject
-	private IProductDAO productDAO;
-	@Override
-	protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-		String action = req.getParameter("action");
-		HttpSession session = req.getSession();
-		Integer userId = (Integer) session.getAttribute("userId");
+import com.javaweb.dto.ProductInCartDTO;
+import com.javaweb.model.ProductModel;
 
-		if (action != null) {
-			String productIdParam = req.getParameter("productId");
-			if (productIdParam != null) {
-				try {
-					int productId = Integer.parseInt(productIdParam);
-					if ("delete".equals(action)) {
-						deleleCartItem(req, resp, userId, productId);
-						return;
-					} else if ("inc".equals(action)) {
-						incQuantity(req, resp, userId, productId);
-						return;
-					} else if ("dec".equals(action)) {
-						decQuantity(req, resp, userId, productId);
-						return;
-					}
-				} catch (NumberFormatException e) {
-					resp.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid product ID");
-					return;
-				}
-			} else {
-				resp.sendError(HttpServletResponse.SC_BAD_REQUEST, "Missing product ID");
-				return;
-			}
-		}
-		cartView(req, resp);
-	}
-	
-	private void incQuantity(HttpServletRequest req, HttpServletResponse resp, Integer userId, int productId) throws IOException {
-		int productQuantity = productDAO.productFindById(productId).getProductQuantity();
-		cartDAO.cartUpdateQuantity(userId, productId, 1, productQuantity);
-		resp.sendRedirect("cart");
-	}
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 
-	private void decQuantity(HttpServletRequest req, HttpServletResponse resp, Integer userId, int productId) throws IOException {
-		int productQuantity = productDAO.productFindById(productId).getProductQuantity();
-		cartDAO.cartUpdateQuantity(userId, productId, -1, productQuantity);
-		resp.sendRedirect("cart");
-	}
+@Controller
+public class CartController {
 
-	@Override	
-	protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-		
-	}
-	
-	private void deleleCartItem(HttpServletRequest req, HttpServletResponse resp, Integer userId, int productId) throws IOException {
-		cartDAO.cartDelete(userId, productId);
-		resp.sendRedirect("cart");
-	}
+    @Autowired
+    private IProductInCartDAO productInCartDAO;
 
-	private void cartView(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-		HttpSession session = req.getSession();
-		Integer userId = (Integer) session.getAttribute("userId");
+    @Autowired
+    private ICartDAO cartDAO;
 
-		if (userId != null) {
-			req.setAttribute("ProductInCart", productInCartDAO.getProductsInCart(userId));
-			req.getRequestDispatcher("/views/web/cart.jsp").forward(req, resp);
-		} else {
-			req.setAttribute("errorMessage", "Tên đăng nhập hoặc mật khẩu không đúng!");
-			req.getRequestDispatcher("/views/web/login.jsp").forward(req, resp);
-		}
-	}
-	
-	
-	
+    @Autowired
+    private IProductDAO productDAO;
 
+    @GetMapping("/cart")
+    public Object handleCartGet(@RequestParam(value = "action", required = false) String action,
+                                @RequestParam(value = "productId", required = false) Integer productId,
+                                @RequestParam(value = "ajax", required = false) String ajaxParam,
+                                HttpServletRequest req,
+                                HttpSession session,
+                                Model model) throws IOException {
+        Integer userId = (session != null) ? (Integer) session.getAttribute("userId") : null;
+        boolean isAjax = "XMLHttpRequest".equalsIgnoreCase(req.getHeader("X-Requested-With"))
+                || "true".equalsIgnoreCase(ajaxParam);
+
+        if (action != null) {
+            if (userId == null) {
+                if (isAjax) {
+                    return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                            .header("Content-Type", "application/json;charset=UTF-8")
+                            .body("{\"success\":false,\"message\":\"Vui lòng đăng nhập!\"}");
+                }
+                return "redirect:/login";
+            }
+
+            if (productId != null) {
+                if ("delete".equals(action)) {
+                    cartDAO.cartDelete(userId, productId);
+                    if (isAjax) {
+                        return ResponseEntity.ok()
+                                .header("Content-Type", "application/json;charset=UTF-8")
+                                .body(buildCartJson(userId, productId, "delete"));
+                    }
+                    return "redirect:/cart";
+                } else if ("inc".equals(action)) {
+                    ProductModel prod = productDAO.productFindById(productId);
+                    int productQuantity = prod != null ? prod.getProductQuantity() : 999;
+                    cartDAO.cartUpdateQuantity(userId, productId, 1, productQuantity);
+                    if (isAjax) {
+                        return ResponseEntity.ok()
+                                .header("Content-Type", "application/json;charset=UTF-8")
+                                .body(buildCartJson(userId, productId, "inc"));
+                    }
+                    return "redirect:/cart";
+                } else if ("dec".equals(action)) {
+                    ProductModel prod = productDAO.productFindById(productId);
+                    int productQuantity = prod != null ? prod.getProductQuantity() : 999;
+                    cartDAO.cartUpdateQuantity(userId, productId, -1, productQuantity);
+                    if (isAjax) {
+                        return ResponseEntity.ok()
+                                .header("Content-Type", "application/json;charset=UTF-8")
+                                .body(buildCartJson(userId, productId, "dec"));
+                    }
+                    return "redirect:/cart";
+                }
+            } else {
+                if (isAjax) {
+                    return ResponseEntity.badRequest()
+                            .header("Content-Type", "application/json;charset=UTF-8")
+                            .body("{\"success\":false,\"message\":\"Thiếu mã sản phẩm\"}");
+                }
+                return "redirect:/cart";
+            }
+        }
+
+        if (userId != null) {
+            model.addAttribute("ProductInCart", productInCartDAO.getProductsInCart(userId));
+            return "web/cart";
+        } else {
+            return "redirect:/login";
+        }
+    }
+
+    @PostMapping("/cart")
+    public Object handleCartPost(@RequestParam(value = "action", required = false) String action,
+                                 @RequestParam(value = "productId", required = false) Integer productId,
+                                 @RequestParam(value = "ajax", required = false) String ajaxParam,
+                                 HttpServletRequest req,
+                                 HttpSession session,
+                                 Model model) throws IOException {
+        return handleCartGet(action, productId, ajaxParam, req, session, model);
+    }
+
+    private String buildCartJson(int userId, int targetProductId, String action) {
+        List<ProductInCartDTO> items = productInCartDAO.getProductsInCart(userId);
+        if (items != null) {
+            items.removeIf(item -> {
+                if (item.getCartQuantity() <= 0) {
+                    cartDAO.cartDelete(userId, item.getProduct().getProductId());
+                    return true;
+                }
+                return false;
+            });
+        } else {
+            items = new ArrayList<>();
+        }
+
+        long totalAmount = 0;
+        int totalItems = 0;
+        int itemQuantity = 0;
+        long itemSubtotal = 0;
+        boolean itemExists = false;
+
+        for (ProductInCartDTO item : items) {
+            long sub = (long) item.getProduct().getProductPrice() * item.getCartQuantity();
+            totalAmount += sub;
+            totalItems += item.getCartQuantity();
+            if (item.getProduct().getProductId() == targetProductId) {
+                itemQuantity = item.getCartQuantity();
+                itemSubtotal = sub;
+                itemExists = true;
+            }
+        }
+
+        boolean isDeleted = !itemExists || "delete".equals(action);
+
+        JsonObject json = new JsonObject();
+        json.addProperty("success", true);
+        json.addProperty("action", action);
+        json.addProperty("productId", targetProductId);
+        json.addProperty("isDeleted", isDeleted);
+        json.addProperty("quantity", itemQuantity);
+        json.addProperty("subtotal", itemSubtotal);
+        json.addProperty("totalAmount", totalAmount);
+        json.addProperty("totalItems", totalItems);
+        json.addProperty("cartSize", items.size());
+        json.addProperty("isEmpty", items.isEmpty());
+
+        return json.toString();
+    }
 }

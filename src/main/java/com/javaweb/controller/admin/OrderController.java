@@ -1,46 +1,61 @@
 package com.javaweb.controller.admin;
 
-import java.io.IOException;
 import java.util.List;
+import java.util.stream.Collectors;
 
-import javax.inject.Inject;
-import javax.servlet.ServletException;
-import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.javaweb.dao.IOrderDAO;
 import com.javaweb.model.OrderModel;
-@WebServlet(urlPatterns ="/admin-order")
-public class OrderController extends HttpServlet{
-	
-	private static final long serialVersionUID = 1L;
-	@Inject
-	private IOrderDAO orderDAO;
-	
-	@Override
-	protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-		findAllOrder(req, resp);
-	}
 
-	@Override
-	protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-		// updateOrderStatus
-		int orderId = Integer.parseInt(req.getParameter("orderId")) ;
-		String action = req.getParameter("action");
-		
-		if ("confirm".equals(action)) {
-		    orderDAO.updateOrderStatus(orderId, "completed");
-		} else if ("cancel".equals(action)) {
-		    orderDAO.updateOrderStatus(orderId, "canceled");
-		}
-		resp.sendRedirect("admin-order");	}
-	
-	private void findAllOrder(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-		List<OrderModel> orders = orderDAO.getAllOrders();
-		req.setAttribute("Order", orders);
-		req.getRequestDispatcher("/views/admin/order.jsp").forward(req, resp);
-	}
-	
+@Controller("adminOrderController")
+public class OrderController {
+
+    @Autowired
+    private IOrderDAO orderDAO;
+
+    @GetMapping({"/admin-order", "/admin/orders"})
+    public String listOrders(@RequestParam(value = "status", required = false) String filterStatus,
+                             @RequestParam(value = "orderId", required = false) String searchOrderId,
+                             Model model) {
+        List<OrderModel> orders = orderDAO.getAllOrders();
+
+        if (orders != null && filterStatus != null && !filterStatus.trim().isEmpty() && !"all".equalsIgnoreCase(filterStatus)) {
+            orders = orders.stream()
+                    .filter(o -> filterStatus.equalsIgnoreCase(o.getStatus()))
+                    .collect(Collectors.toList());
+            model.addAttribute("selectedStatus", filterStatus);
+        }
+
+        if (orders != null && searchOrderId != null && !searchOrderId.trim().isEmpty()) {
+            try {
+                int searchId = Integer.parseInt(searchOrderId.trim());
+                orders = orders.stream()
+                        .filter(o -> o.getOrderId() == searchId || o.getUserId() == searchId)
+                        .collect(Collectors.toList());
+                model.addAttribute("searchOrderId", searchOrderId.trim());
+            } catch (NumberFormatException ignored) {}
+        }
+
+        model.addAttribute("Order", orders);
+        return "admin/order";
+    }
+
+    @PostMapping({"/admin-order", "/admin/orders"})
+    public String updateOrderStatus(@RequestParam("orderId") int orderId,
+                                    @RequestParam("action") String action) {
+        if ("confirm".equalsIgnoreCase(action)) {
+            orderDAO.updateOrderStatus(orderId, "completed");
+        } else if ("cancel".equalsIgnoreCase(action)) {
+            orderDAO.updateOrderStatus(orderId, "canceled");
+        } else if ("reset".equalsIgnoreCase(action)) {
+            orderDAO.updateOrderStatus(orderId, "processing");
+        }
+        return "redirect:/admin-order";
+    }
 }

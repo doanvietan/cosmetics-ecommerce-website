@@ -2,110 +2,117 @@ package com.javaweb.controller.admin;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Paths;
+import java.util.List;
 
-import javax.inject.Inject;
-import javax.servlet.ServletException;
-import javax.servlet.annotation.MultipartConfig;
-import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.Part;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 
+import com.javaweb.dao.ICategoryDAO;
 import com.javaweb.dao.IProductDAO;
+import com.javaweb.model.CategoryModel;
 import com.javaweb.model.ProductModel;
-@MultipartConfig
-@WebServlet(urlPatterns ="/admin-edit-product")
-public class EditProductController extends HttpServlet{
-	@Inject
-	private IProductDAO productDAO;
-	private static final long serialVersionUID = 1L;
-	@Override
-	protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-		 String action = req.getParameter("action");
 
-		    if ("edit".equals(action)) {
-		        String productIdStr = req.getParameter("productId");
+import jakarta.servlet.http.HttpServletRequest;
 
-		        if (productIdStr != null) {
-		            int productId = Integer.parseInt(productIdStr);
+@Controller
+public class EditProductController {
 
-		            // Lấy thông tin sản phẩm từ DB
-		            req.setAttribute("productId", productId);
-		        }
+    @Autowired
+    private IProductDAO productDAO;
 
-		        req.getRequestDispatcher("/views/admin/editproduct.jsp").forward(req, resp);
+    @Autowired
+    private ICategoryDAO categoryDAO;
 
-		    } else if ("delete".equals(action)) {
-		        String productIdStr = req.getParameter("productId");
+    @GetMapping({"/admin-edit-product", "/admin-editproduct"})
+    public String showEditProduct(@RequestParam(value = "action", required = false) String action,
+                                  @RequestParam(value = "productId", required = false) Integer productId,
+                                  Model model) {
+        if ("delete".equalsIgnoreCase(action) && productId != null) {
+            try {
+                productDAO.productDelete(productId);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+            return "redirect:/admin-product";
+        }
 
-		        if (productIdStr != null) {
-		            int productId = Integer.parseInt(productIdStr);
-		            productDAO.productDelete(productId); // Gọi hàm xoá
-		        }
+        List<CategoryModel> categories = categoryDAO.findAllCategory();
+        model.addAttribute("categories", categories);
 
-		        resp.sendRedirect("admin-product");
-		    } else {
-		        req.getRequestDispatcher("views/admin/editproduct.jsp").forward(req, resp);
-		    }
-		
-		
-	}
-	
-	@Override
-	protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-		req.setCharacterEncoding("UTF-8");
-	    resp.setCharacterEncoding("UTF-8");
-	    String productIdStr = req.getParameter("productId");
-        
-	    String name = req.getParameter("productName");
-	    String description = req.getParameter("productDescription");
+        if ("edit".equalsIgnoreCase(action) && productId != null) {
+            ProductModel product = productDAO.productFindById(productId);
+            model.addAttribute("product", product);
+            model.addAttribute("productId", productId);
+        }
 
-	    // Kiểm tra các tham số trước khi chuyển đổi
-	    String priceParam = req.getParameter("productPrice");
-	    String quantityParam = req.getParameter("productQuantity");
-	    String categoryIdParam = req.getParameter("categoryId");
+        return "admin/editproduct";
+    }
 
-	    // Nếu có tham số nào bị rỗng hoặc null thì báo lỗi
-	    if (priceParam == null || priceParam.isEmpty() || quantityParam == null || quantityParam.isEmpty() || categoryIdParam == null || categoryIdParam.isEmpty()) {
-	        req.setAttribute("error", "Tất cả các trường phải được điền đầy đủ!");
-	        req.getRequestDispatcher("views/admin/editproduct.jsp").forward(req, resp);
-	        return;
-	    }
+    @PostMapping({"/admin-edit-product", "/admin-editproduct"})
+    public String saveProduct(@RequestParam(value = "productId", required = false) Integer productId,
+                              @RequestParam("productName") String name,
+                              @RequestParam(value = "productDescription", required = false) String description,
+                              @RequestParam("productPrice") int price,
+                              @RequestParam(value = "productQuantity", defaultValue = "0") int quantity,
+                              @RequestParam(value = "categoryId", defaultValue = "1") int categoryId,
+                              @RequestParam(value = "productBrand", required = false) String brand,
+                              @RequestParam(value = "productOrigin", required = false) String origin,
+                              @RequestParam(value = "discountPercent", defaultValue = "0") int discountPercent,
+                              @RequestParam(value = "existingImage", required = false) String existingImage,
+                              @RequestParam(value = "productImage", required = false) MultipartFile filePart,
+                              HttpServletRequest req,
+                              Model model) {
 
-	    // Chuyển đổi các tham số thành số nguyên
-	    int price = Integer.parseInt(priceParam);
-	    int quantity = Integer.parseInt(quantityParam);
-	    int categoryId = Integer.parseInt(categoryIdParam);
+        if (name == null || name.trim().isEmpty() || price <= 0) {
+            model.addAttribute("error", "Vui lòng nhập đầy đủ tên và giá sản phẩm!");
+            model.addAttribute("categories", categoryDAO.findAllCategory());
+            return "admin/editproduct";
+        }
 
-	    Part filePart = req.getPart("productImage");
-	    String imageFileName = Paths.get(filePart.getSubmittedFileName()).getFileName().toString();
+        String imageFileName = (existingImage != null && !existingImage.trim().isEmpty()) ? existingImage.trim() : "default.jpg";
+        if (filePart != null && !filePart.isEmpty()) {
+            String submittedFileName = filePart.getOriginalFilename();
+            if (submittedFileName != null && !submittedFileName.trim().isEmpty()) {
+                imageFileName = submittedFileName;
+                try {
+                    String uploadPath = req.getServletContext().getRealPath("template/web/images/products");
+                    File uploadDir = new File(uploadPath);
+                    if (!uploadDir.exists()) uploadDir.mkdirs();
+                    filePart.transferTo(new File(uploadDir, imageFileName));
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        }
 
-	    // Xử lý ảnh
-	    String uploadPath = getServletContext().getRealPath("template/web/images/products");
-	    File uploadDir = new File(uploadPath);
-	    if (!uploadDir.exists()) uploadDir.mkdirs();
-	    filePart.write(uploadPath + File.separator + imageFileName);
+        ProductModel product = new ProductModel();
+        product.setProductName(name);
+        product.setProductDescription(description);
+        product.setProductPrice(price);
+        product.setProductQuantity(quantity);
+        product.setProductImage(imageFileName);
+        product.setCategoryId(categoryId);
+        product.setProductBrand(brand);
+        product.setProductOrigin(origin);
+        product.setDiscountPercent(discountPercent);
+        product.setActive(true);
 
-	    // Tạo đối tượng ProductModel
-	    ProductModel product = new ProductModel();
-	    product.setProductName(name);
-	    product.setProductDescription(description);
-	    product.setProductPrice(price);
-	    product.setProductQuantity(quantity);
-	    product.setProductImage(imageFileName);
-	    product.setCategoryId(categoryId);
-	    if(productIdStr != null) {
-	    	int productId = Integer.parseInt(productIdStr);
-	    	product.setProductId(productId);
-	    	productDAO.productUpdate(product);
-	    	resp.sendRedirect("admin-product");
-	    }else {
-	    	productDAO.productInsert(product);
-	    	resp.sendRedirect("admin-product");
-	    }
-	}
+        if (productId != null && productId > 0) {
+            product.setProductId(productId);
+            ProductModel oldProduct = productDAO.productFindById(productId);
+            if (oldProduct != null) {
+                product.setProductSoldQuantity(oldProduct.getProductSoldQuantity());
+            }
+            productDAO.productUpdate(product);
+        } else {
+            productDAO.productInsert(product);
+        }
 
-
+        return "redirect:/admin-product";
+    }
 }

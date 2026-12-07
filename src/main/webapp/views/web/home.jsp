@@ -116,6 +116,62 @@
         </div>
         <!-- Feature Section End -->
 
+        <!-- AI Recommendations Section Start -->
+        <c:if test="${not empty aiRecommendations.products}">
+            <div class="product-section section pt-60 pb-40" style="background: #fff8f9;">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-12 text-center mb-35">
+                            <span style="color: #e83a6f; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; font-size: 13px;">
+                                <i class="fa fa-magic"></i> TheFace AI Personalization
+                            </span>
+                            <h2 style="font-weight: 700; margin-top: 5px;">Gợi Ý Dành Riêng Cho Làn Da Của Bạn</h2>
+                            <p class="text-muted">Được phân tích thông minh dựa trên hồ sơ da và thói quen làm đẹp của bạn</p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <c:forEach var="p" items="${aiRecommendations.products}" end="7">
+                            <div class="col-lg-3 col-md-4 col-sm-6 col-12 mb-30">
+                                <div class="single-product p-3" style="background: #fff; height: 100%; display: flex; flex-direction: column; justify-content: space-between; border-radius: 12px; border: 1px solid #ebebeb; box-shadow: 0 4px 15px rgba(0,0,0,0.03);">
+                                    <div>
+                                        <div class="product-img mb-2" style="position: relative; overflow: hidden; border-radius: 8px;">
+                                            <a href="${pageContext.request.contextPath}/single-product?productId=${p.productId}">
+                                                <img src="${pageContext.request.contextPath}/template/web/images/products/${p.productImage}" alt="${p.productName}" style="height: 180px; width: 100%; object-fit: contain; border-radius: 6px;">
+                                            </a>
+                                            <span style="position: absolute; top: 8px; right: 8px; background: #e91e63; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 12px; box-shadow: 0 2px 6px rgba(233,30,99,0.35);">AI Pick</span>
+                                        </div>
+                                        <h6 class="text-truncate text-center mb-2" title="${p.productName}" style="font-size: 14px; font-weight: 600; color: #444;">
+                                            <a href="${pageContext.request.contextPath}/single-product?productId=${p.productId}" style="color: inherit; text-decoration: none;">${p.productName}</a>
+                                        </h6>
+                                        <div class="text-center font-weight-bold mb-3" style="color: #ff2d55; font-size: 15.5px;">
+                                            <fmt:formatNumber value="${p.productPrice}" pattern="#,###" /> VNĐ
+                                        </div>
+                                    </div>
+                                    <div class="d-flex justify-content-center align-items-center" style="gap: 8px;">
+                                        <a href="${pageContext.request.contextPath}/single-product?productId=${p.productId}" 
+                                           style="background: #c8a27a; color: #fff; border-radius: 12px; padding: 8px 20px; font-weight: 700; font-size: 13px; text-decoration: none; border: none; letter-spacing: 0.5px; flex: 1; text-align: center; box-shadow: 0 2px 6px rgba(200,162,122,0.3); transition: background 0.2s;"
+                                           onmouseover="this.style.background='#b89168'"
+                                           onmouseout="this.style.background='#c8a27a'">
+                                            CHI TIẾT
+                                        </a>
+                                        <a href="${pageContext.request.contextPath}/wishlist?action=add&productId=${p.productId}" 
+                                           onclick="return handleWishlistGlobal(event, this, ${p.productId});"
+                                           style="background: #c8a27a; color: #fff; border-radius: 12px; width: 42px; height: 36px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; text-decoration: none; border: none; box-shadow: 0 2px 6px rgba(200,162,122,0.3); transition: background 0.2s;" 
+                                           onmouseover="this.style.background='#b89168'"
+                                           onmouseout="this.style.background='#c8a27a'"
+                                           title="Thêm vào yêu thích">
+                                            <i class="fa fa-heart-o"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </c:forEach>
+                    </div>
+                </div>
+            </div>
+        </c:if>
+        <!-- AI Recommendations Section End -->
+
         <!--Product section start-->
         <div class="product-section section pt-70 pt-lg-45 pt-md-40 pt-sm-30 pt-xs-15">
             <div class="container">
@@ -164,36 +220,36 @@
                                         <c:forEach var="product" items="${Product}">
                                             <div class="col-12">
                                                 <!-- Single Product Start -->
-                                                <div class="single-product mb-30">
-                                                    <div class="product-img">
-                                                        <a href="single-product?productId=${product.productId}">
-                                                            <img src="${pageContext.request.contextPath}/template/web/images/products/${product.productImage}" alt="${product.productName}">
-                                                        </a>
-                                                        <span class="descount-sticker">-10%</span>
-                                                        <span class="sticker">New</span>
-                                                        <div class="product-action d-flex justify-content-between">
-                                                            <form action="home" method="POST">
-                                                                <input type="hidden" name="productId" value="${product.productId}">
-                                                                <button type="submit" class="product-btn" style="background-color: #333333; border: none; ">Add to Cart</button>
-                                                            </form>
-                                                            <ul class="d-flex">
-                                                                <li><a href="#quick-view-modal-container" data-toggle="modal" title="Quick View"><i class="fa fa-eye"></i></a></li>
-                                                                <li><a href="#"><i class="fa fa-heart-o"></i></a></li>
-                                                                <li><a href="#"><i class="fa fa-exchange"></i></a></li>
-                                                            </ul>
+                                                <div class="single-product mb-30 p-3" style="background: #fff; height: calc(100% - 30px); display: flex; flex-direction: column; justify-content: space-between; border-radius: 12px; border: 1px solid #ebebeb; box-shadow: 0 4px 15px rgba(0,0,0,0.03);">
+                                                    <div>
+                                                        <div class="product-img mb-2" style="position: relative; overflow: hidden; border-radius: 8px;">
+                                                            <a href="${pageContext.request.contextPath}/single-product?productId=${product.productId}">
+                                                                <img src="${pageContext.request.contextPath}/template/web/images/products/${product.productImage}" alt="${product.productName}" style="height: 180px; width: 100%; object-fit: contain; border-radius: 6px;">
+                                                            </a>
+                                                            <span style="position: absolute; top: 8px; right: 8px; background: #e91e63; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 12px; box-shadow: 0 2px 6px rgba(233,30,99,0.35);">AI Pick</span>
+                                                        </div>
+                                                        <h6 class="text-truncate text-center mb-2" title="${product.productName}" style="font-size: 14px; font-weight: 600; color: #444;">
+                                                            <a href="${pageContext.request.contextPath}/single-product?productId=${product.productId}" style="color: inherit; text-decoration: none;">${product.productName}</a>
+                                                        </h6>
+                                                        <div class="text-center font-weight-bold mb-3" style="color: #ff2d55; font-size: 15.5px;">
+                                                            <fmt:formatNumber value="${product.productPrice}" pattern="#,###" /> VNĐ
                                                         </div>
                                                     </div>
-                                                    <div class="product-content">
-                                                        <h3><a href="single-product.php">${product.productName}</a></h3>
-                                                        <div class="ratting">
-                                                            <i class="fa fa-star"></i>
-                                                            <i class="fa fa-star"></i>
-                                                            <i class="fa fa-star"></i>
-                                                            <i class="fa fa-star"></i>
-                                                            <i class="fa fa-star"></i>
-                                                        </div>
-                                                        <h4 class="price"><span class="new">€${product.productPrice}</span>
-                                                        <span class="old">€</span></h4>
+                                                    <div class="d-flex justify-content-center align-items-center" style="gap: 8px;">
+                                                        <a href="${pageContext.request.contextPath}/single-product?productId=${product.productId}" 
+                                                           style="background: #c8a27a; color: #fff; border-radius: 12px; padding: 8px 20px; font-weight: 700; font-size: 13px; text-decoration: none; border: none; letter-spacing: 0.5px; flex: 1; text-align: center; box-shadow: 0 2px 6px rgba(200,162,122,0.3); transition: background 0.2s;"
+                                                           onmouseover="this.style.background='#b89168'"
+                                                           onmouseout="this.style.background='#c8a27a'">
+                                                            CHI TIẾT
+                                                        </a>
+                                                        <a href="${pageContext.request.contextPath}/wishlist?action=add&productId=${product.productId}" 
+                                                           onclick="return handleWishlistGlobal(event, this, ${product.productId});"
+                                                           style="background: #c8a27a; color: #fff; border-radius: 12px; width: 42px; height: 36px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; text-decoration: none; border: none; box-shadow: 0 2px 6px rgba(200,162,122,0.3); transition: background 0.2s;" 
+                                                           onmouseover="this.style.background='#b89168'"
+                                                           onmouseout="this.style.background='#c8a27a'"
+                                                           title="Thêm vào yêu thích">
+                                                            <i class="fa fa-heart-o"></i>
+                                                        </a>
                                                     </div>
                                                 </div>
                                                 <!-- Single Product End -->
@@ -231,36 +287,36 @@
                                         <c:forEach var="product" items="${Product}">
                                             <div class="col-12">
                                                 <!-- Single Product Start -->
-                                                <div class="single-product mb-30">
-                                                    <div class="product-img">
-                                                        <a href="">
-                                                            <img src="${pageContext.request.contextPath}/template/web/images/products/${product.productImage}" alt="">
-                                                        </a>
-                                                        <span class="descount-sticker">-10%</span>
-                                                        <span class="sticker">New</span>
-                                                        <div class="product-action d-flex justify-content-between">
-                                                            <form action="cart.php" method="POST">
-                                                                <input type="hidden" name="${product.productId}" value="${product.productId}">
-                                                                <button type="submit" class="product-btn" style="background-color: #333333; border: none; ">Add to Cart</button>
-                                                            </form>
-                                                            <ul class="d-flex">
-                                                                <li><a href="#quick-view-modal-container" data-toggle="modal" title="Quick View"><i class="fa fa-eye"></i></a></li>
-                                                                <li><a href="#"><i class="fa fa-heart-o"></i></a></li>
-                                                                <li><a href="#"><i class="fa fa-exchange"></i></a></li>
-                                                            </ul>
+                                                <div class="single-product mb-30 p-3" style="background: #fff; height: calc(100% - 30px); display: flex; flex-direction: column; justify-content: space-between; border-radius: 12px; border: 1px solid #ebebeb; box-shadow: 0 4px 15px rgba(0,0,0,0.03);">
+                                                    <div>
+                                                        <div class="product-img mb-2" style="position: relative; overflow: hidden; border-radius: 8px;">
+                                                            <a href="${pageContext.request.contextPath}/single-product?productId=${product.productId}">
+                                                                <img src="${pageContext.request.contextPath}/template/web/images/products/${product.productImage}" alt="${product.productName}" style="height: 180px; width: 100%; object-fit: contain; border-radius: 6px;">
+                                                            </a>
+                                                            <span style="position: absolute; top: 8px; right: 8px; background: #e91e63; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 12px; box-shadow: 0 2px 6px rgba(233,30,99,0.35);">AI Pick</span>
+                                                        </div>
+                                                        <h6 class="text-truncate text-center mb-2" title="${product.productName}" style="font-size: 14px; font-weight: 600; color: #444;">
+                                                            <a href="${pageContext.request.contextPath}/single-product?productId=${product.productId}" style="color: inherit; text-decoration: none;">${product.productName}</a>
+                                                        </h6>
+                                                        <div class="text-center font-weight-bold mb-3" style="color: #ff2d55; font-size: 15.5px;">
+                                                            <fmt:formatNumber value="${product.productPrice}" pattern="#,###" /> VNĐ
                                                         </div>
                                                     </div>
-                                                    <div class="product-content">
-                                                        <h3><a href="single-product.php">${product.productName}</a></h3>
-                                                        <div class="ratting">
-                                                            <i class="fa fa-star"></i>
-                                                            <i class="fa fa-star"></i>
-                                                            <i class="fa fa-star"></i>
-                                                            <i class="fa fa-star"></i>
-                                                            <i class="fa fa-star"></i>
-                                                        </div>
-                                                        <h4 class="price"><span class="new">€${product.productPrice}</span>
-                                                        <span class="old">€</span></h4>
+                                                    <div class="d-flex justify-content-center align-items-center" style="gap: 8px;">
+                                                        <a href="${pageContext.request.contextPath}/single-product?productId=${product.productId}" 
+                                                           style="background: #c8a27a; color: #fff; border-radius: 12px; padding: 8px 20px; font-weight: 700; font-size: 13px; text-decoration: none; border: none; letter-spacing: 0.5px; flex: 1; text-align: center; box-shadow: 0 2px 6px rgba(200,162,122,0.3); transition: background 0.2s;"
+                                                           onmouseover="this.style.background='#b89168'"
+                                                           onmouseout="this.style.background='#c8a27a'">
+                                                            CHI TIẾT
+                                                        </a>
+                                                        <a href="${pageContext.request.contextPath}/wishlist?action=add&productId=${product.productId}" 
+                                                           onclick="return handleWishlistGlobal(event, this, ${product.productId});"
+                                                           style="background: #c8a27a; color: #fff; border-radius: 12px; width: 42px; height: 36px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; text-decoration: none; border: none; box-shadow: 0 2px 6px rgba(200,162,122,0.3); transition: background 0.2s;" 
+                                                           onmouseover="this.style.background='#b89168'"
+                                                           onmouseout="this.style.background='#c8a27a'"
+                                                           title="Thêm vào yêu thích">
+                                                            <i class="fa fa-heart-o"></i>
+                                                        </a>
                                                     </div>
                                                 </div>
                                                 <!-- Single Product End -->
@@ -298,36 +354,36 @@
                                         <c:forEach var="product" items="${Product}">
                                             <div class="col-12">
                                                 <!-- Single Product Start -->
-                                                <div class="single-product mb-30">
-                                                    <div class="product-img">
-                                                        <a href="">
-                                                            <img src="${pageContext.request.contextPath}/template/web/images/products/${product.productImage}" alt="">
-                                                        </a>
-                                                        <span class="descount-sticker">-10%</span>
-                                                        <span class="sticker">New</span>
-                                                        <div class="product-action d-flex justify-content-between">
-                                                            <form action="cart.php" method="POST">
-                                                                <input type="hidden" name="${product.productId}" value="${product.productId}">
-                                                                <button type="submit" class="product-btn" style="background-color: #333333; border: none; ">Add to Cart</button>
-                                                            </form>
-                                                            <ul class="d-flex">
-                                                                <li><a href="#quick-view-modal-container" data-toggle="modal" title="Quick View"><i class="fa fa-eye"></i></a></li>
-                                                                <li><a href="#"><i class="fa fa-heart-o"></i></a></li>
-                                                                <li><a href="#"><i class="fa fa-exchange"></i></a></li>
-                                                            </ul>
+                                                <div class="single-product mb-30 p-3" style="background: #fff; height: calc(100% - 30px); display: flex; flex-direction: column; justify-content: space-between; border-radius: 12px; border: 1px solid #ebebeb; box-shadow: 0 4px 15px rgba(0,0,0,0.03);">
+                                                    <div>
+                                                        <div class="product-img mb-2" style="position: relative; overflow: hidden; border-radius: 8px;">
+                                                            <a href="${pageContext.request.contextPath}/single-product?productId=${product.productId}">
+                                                                <img src="${pageContext.request.contextPath}/template/web/images/products/${product.productImage}" alt="${product.productName}" style="height: 180px; width: 100%; object-fit: contain; border-radius: 6px;">
+                                                            </a>
+                                                            <span style="position: absolute; top: 8px; right: 8px; background: #e91e63; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 12px; box-shadow: 0 2px 6px rgba(233,30,99,0.35);">AI Pick</span>
+                                                        </div>
+                                                        <h6 class="text-truncate text-center mb-2" title="${product.productName}" style="font-size: 14px; font-weight: 600; color: #444;">
+                                                            <a href="${pageContext.request.contextPath}/single-product?productId=${product.productId}" style="color: inherit; text-decoration: none;">${product.productName}</a>
+                                                        </h6>
+                                                        <div class="text-center font-weight-bold mb-3" style="color: #ff2d55; font-size: 15.5px;">
+                                                            <fmt:formatNumber value="${product.productPrice}" pattern="#,###" /> VNĐ
                                                         </div>
                                                     </div>
-                                                    <div class="product-content">
-                                                        <h3><a href="single-product.php">${product.productName}</a></h3>
-                                                        <div class="ratting">
-                                                            <i class="fa fa-star"></i>
-                                                            <i class="fa fa-star"></i>
-                                                            <i class="fa fa-star"></i>
-                                                            <i class="fa fa-star"></i>
-                                                            <i class="fa fa-star"></i>
-                                                        </div>
-                                                        <h4 class="price"><span class="new">€${product.productPrice}</span>
-                                                        <span class="old">€</span></h4>
+                                                    <div class="d-flex justify-content-center align-items-center" style="gap: 8px;">
+                                                        <a href="${pageContext.request.contextPath}/single-product?productId=${product.productId}" 
+                                                           style="background: #c8a27a; color: #fff; border-radius: 12px; padding: 8px 20px; font-weight: 700; font-size: 13px; text-decoration: none; border: none; letter-spacing: 0.5px; flex: 1; text-align: center; box-shadow: 0 2px 6px rgba(200,162,122,0.3); transition: background 0.2s;"
+                                                           onmouseover="this.style.background='#b89168'"
+                                                           onmouseout="this.style.background='#c8a27a'">
+                                                            CHI TIẾT
+                                                        </a>
+                                                        <a href="${pageContext.request.contextPath}/wishlist?action=add&productId=${product.productId}" 
+                                                           onclick="return handleWishlistGlobal(event, this, ${product.productId});"
+                                                           style="background: #c8a27a; color: #fff; border-radius: 12px; width: 42px; height: 36px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; text-decoration: none; border: none; box-shadow: 0 2px 6px rgba(200,162,122,0.3); transition: background 0.2s;" 
+                                                           onmouseover="this.style.background='#b89168'"
+                                                           onmouseout="this.style.background='#c8a27a'"
+                                                           title="Thêm vào yêu thích">
+                                                            <i class="fa fa-heart-o"></i>
+                                                        </a>
                                                     </div>
                                                 </div>
                                                 <!-- Single Product End -->
@@ -341,6 +397,8 @@
 
             </div>
         </div>
+
 	<%@include file="/common/web/footer.jsp"%>
+
 </body>
 </html>
