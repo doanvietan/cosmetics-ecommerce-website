@@ -41,7 +41,7 @@ public class BankPaymentService {
     @Value("${payment.transfer.prefix:THEFACE}")
     private String transferPrefix;
 
-    @Value("${payment.webhook.api-key:YOUR_SEPAY_WEBHOOK_API_KEY}")
+    @Value("${payment.webhook.api-key:}")
     private String webhookApiKey;
 
     @Value("${payment.demo.enabled:true}")

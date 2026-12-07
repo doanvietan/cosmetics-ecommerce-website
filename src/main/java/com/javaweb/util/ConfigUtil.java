@@ -26,6 +26,14 @@ public class ConfigUtil {
             } catch (IOException e) {
                 e.printStackTrace();
             }
+            // Ghi đè bằng config-local.properties (nếu có) để giữ bí mật API key trên máy local
+            try (InputStream localInput = ConfigUtil.class.getClassLoader().getResourceAsStream("config-local.properties")) {
+                if (localInput != null) {
+                    properties.load(localInput);
+                }
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
         }
         return properties;
     }
