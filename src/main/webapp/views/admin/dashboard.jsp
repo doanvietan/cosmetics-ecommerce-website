@@ -144,7 +144,7 @@
                                             </div>
                                         </td>
                                         <td class="text-muted small">
-                                            <i class="fa fa-calendar-days me-1"></i> ${order.orderDate}
+                                            <i class="fa fa-calendar-days me-1"></i> <fmt:formatDate value="${order.orderDate}" pattern="dd/MM/yyyy HH:mm" />
                                         </td>
                                         <td>
                                             <span class="fw-bold text-danger">
@@ -161,6 +161,11 @@
                                                 <c:when test="${order.status eq 'canceled'}">
                                                     <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 rounded-pill">
                                                         <i class="fa fa-xmark me-1"></i> Đã hủy
+                                                    </span>
+                                                </c:when>
+                                                <c:when test="${order.status eq 'pending_payment'}">
+                                                    <span class="badge bg-info-subtle text-info border border-info-subtle px-2 py-1 rounded-pill">
+                                                        <i class="fa fa-qrcode me-1"></i> Chờ TT QR
                                                     </span>
                                                 </c:when>
                                                 <c:otherwise>

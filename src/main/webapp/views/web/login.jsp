@@ -212,27 +212,20 @@
 <body>
 	<%@include file="/common/web/header.jsp"%>
 
-	<!-- Page Banner Section Start -->
-	<div class="page-banner-section section bg-gray" style="padding: 36px 0;">
-		<div class="container">
-			<div class="row">
-				<div class="col">
-					<div class="page-banner text-center">
-						<h1 style="font-size: 32px; margin-bottom: 8px;">Đăng Nhập & Đăng Ký</h1>
-						<ul class="page-breadcrumb">
-							<li><a href="${pageContext.request.contextPath}/home">Trang chủ</a></li>
-							<li>Tài khoản</li>
-						</ul>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-	<!-- Page Banner Section End -->
-
 	<!--Login Register section start-->
 	<div class="auth-section section">
 		<div class="container">
+			<div class="tf-page-head">
+				<div>
+					<h1>Tài khoản TheFace</h1>
+					<p>Đăng nhập hoặc tạo tài khoản mới để lưu hồ sơ làn da và theo dõi đơn hàng.</p>
+				</div>
+				<ul class="tf-breadcrumb">
+					<li><a href="${pageContext.request.contextPath}/home">Trang chủ</a></li>
+					<li>/</li>
+					<li>Tài khoản</li>
+				</ul>
+			</div>
 			<!-- Alert Messages -->
 			<c:if test="${not empty param.message && param.message == 'register_success'}">
 				<div class="alert alert-success alert-dismissible fade show mb-4" role="alert" style="border-radius: 10px;">

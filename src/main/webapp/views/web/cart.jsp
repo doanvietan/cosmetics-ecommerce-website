@@ -1,144 +1,191 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8"
-	pageEncoding="UTF-8"%>
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <!DOCTYPE html>
-<html>
+<html lang="vi">
 <head>
 <meta charset="UTF-8">
-<title>Cart</title>
+<title>Giỏ Hàng Của Bạn - TheFace Cosmetics</title>
+<style>
+.ct-qty-ctrl {
+	display: inline-flex;
+	align-items: center;
+	border: 1.5px solid var(--tf-border-strong);
+	border-radius: 10px;
+	overflow: hidden;
+	background: #fff;
+}
+.ct-qty-btn {
+	width: 34px;
+	height: 34px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--tf-ink) !important;
+	background: #f9fafb;
+	font-weight: 700;
+	font-size: 15px;
+	text-decoration: none !important;
+	user-select: none;
+	transition: background 0.15s ease, color 0.15s ease;
+}
+.ct-qty-btn:hover {
+	background: var(--tf-primary-soft);
+	color: var(--tf-primary) !important;
+}
+.ct-qty-val {
+	min-width: 38px;
+	text-align: center;
+	font-weight: 700;
+	font-size: 14px;
+	color: var(--tf-ink);
+}
+.ct-remove-btn {
+	width: 36px;
+	height: 36px;
+	border-radius: 8px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--tf-muted) !important;
+	text-decoration: none !important;
+	transition: background 0.18s ease, color 0.18s ease;
+}
+.ct-remove-btn:hover {
+	background: var(--tf-danger-soft);
+	color: var(--tf-danger) !important;
+}
+.ct-summary-sticky {
+	position: sticky;
+	top: 100px;
+	padding: 24px;
+}
+</style>
 </head>
 <body>
 	<%@include file="/common/web/header.jsp"%>
 
-	<div class="page-banner-section section bg-gray">
+	<main class="tf-page">
 		<div class="container">
-			<div class="row">
-				<div class="col">
-					<div class="page-banner text-center">
-						<h1>Shopping Cart</h1>
-						<ul class="page-breadcrumb">
-							<li><a href="index.html">Home</a></li>
-							<li>Cart</li>
-						</ul>
-					</div>
-
+			<div class="tf-page-head">
+				<div>
+					<h1>Giỏ hàng của bạn</h1>
+					<p>Kiểm tra lại danh sách sản phẩm trước khi tiến hành đặt hàng.</p>
 				</div>
+				<ul class="tf-breadcrumb">
+					<li><a href="${pageContext.request.contextPath}/home">Trang chủ</a></li>
+					<li>/</li>
+					<li>Giỏ hàng</li>
+				</ul>
 			</div>
-		</div>
-	</div>
-	<!--Cart section start-->
-	<div class="cart-section section pt-40 pb-70">
-		<div class="container" id="cart-content-wrapper">
-			<c:choose>
-				<c:when test="${not empty ProductInCart}">
-					<div class="row">
-						<div class="col-12">
-							<div class="cart-table table-responsive mb-30" style="background: #fff; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); overflow: hidden; border: 1px solid #ebebeb;">
-								<table class="table mb-0" style="vertical-align: middle;">
-									<thead style="background: #fafafa;">
-										<tr>
-											<th class="pro-thumbnail text-center" style="font-weight: 700; width: 120px;">Hình ảnh</th>
-											<th class="pro-title" style="font-weight: 700;">Sản phẩm</th>
-											<th class="pro-price text-center" style="font-weight: 700;">Đơn giá</th>
-											<th class="pro-quantity text-center" style="font-weight: 700;">Số lượng</th>
-											<th class="pro-subtotal text-center" style="font-weight: 700;">Thành tiền</th>
-											<th class="pro-remove text-center" style="font-weight: 700;">Xóa</th>
-										</tr>
-									</thead>
-									<tbody>
-										<c:set var="totalAmount" value="0" />
-										<c:forEach var="pic" items="${ProductInCart}">
-											<c:set var="subtotal" value="${pic.product.productPrice * pic.cartQuantity}" />
-											<c:set var="totalAmount" value="${totalAmount + subtotal}" />
-											<tr style="border-bottom: 1px solid #f0f0f0; transition: all 0.3s ease;" id="cart-row-${pic.product.productId}">
-												<td class="pro-thumbnail text-center" style="vertical-align: middle;">
-													<a href="${pageContext.request.contextPath}/single-product?productId=${pic.product.productId}">
-														<img src="${pageContext.request.contextPath}/template/web/images/products/${pic.product.productImage}"
-															alt="${pic.product.productName}" style="width: 80px; height: 80px; object-fit: contain; border-radius: 8px; border: 1px solid #eee;">
-													</a>
-												</td>
-												<td class="pro-title" style="vertical-align: middle;">
-													<h6 style="margin-bottom: 0; font-weight: 600;">
-														<a href="${pageContext.request.contextPath}/single-product?productId=${pic.product.productId}" style="color: #333;">
-															${pic.product.productName}
-														</a>
-													</h6>
-												</td>
-												<td class="pro-price text-center" style="vertical-align: middle; color: #555; font-weight: 600;">
-													<fmt:formatNumber value="${pic.product.productPrice}" pattern="#,###" /> VNĐ
-												</td>
-												<td class="pro-quantity text-center" style="vertical-align: middle;">
-													<div style="display: inline-flex; align-items: center; border: 1px solid #ddd; border-radius: 20px; overflow: hidden; background: #fff;">
-														<a href="javascript:void(0);" onclick="return handleCartQty(event, 'dec', ${pic.product.productId});" class="btn-cart-qty" style="padding: 5px 12px; color: #333; text-decoration: none; font-weight: 700; background: #f7f7f7; user-select: none;">-</a>
-														<span class="cart-item-qty" style="min-width: 35px; text-align: center; font-weight: 600; font-size: 14px;">${pic.cartQuantity}</span>
-														<a href="javascript:void(0);" onclick="return handleCartQty(event, 'inc', ${pic.product.productId});" class="btn-cart-qty" style="padding: 5px 12px; color: #333; text-decoration: none; font-weight: 700; background: #f7f7f7; user-select: none;">+</a>
-													</div>
-												</td>
-												<td class="pro-subtotal text-center" style="vertical-align: middle; color: #e91e63; font-weight: 700; font-size: 15px;">
-													<span class="cart-item-subtotal"><fmt:formatNumber value="${subtotal}" pattern="#,###" /> VNĐ</span>
-												</td>
-												<td class="pro-remove text-center" style="vertical-align: middle;">
-													<a href="javascript:void(0);" 
-														onclick="return handleCartDelete(event, ${pic.product.productId});"
-														class="btn-cart-remove"
-														style="color: #999; font-size: 18px; transition: color 0.2s;" 
-														onmouseover="this.style.color='#e91e63'" 
-														onmouseout="this.style.color='#999'" 
-														title="Xóa sản phẩm">
-														<i class="fa fa-trash-o"></i>
-													</a>
-												</td>
-											</tr>
-										</c:forEach>
-									</tbody>
-								</table>
-							</div>
-						</div>
 
-						<!-- Cart Summary Card -->
-						<div class="col-lg-5 ml-auto col-md-7 col-12">
-							<div class="cart-summary p-4" style="background: #fff; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #ebebeb;">
-								<h4 style="font-weight: 700; margin-bottom: 20px; border-bottom: 2px solid #f0f0f0; padding-bottom: 10px;">Tổng Đơn Hàng</h4>
-								<div class="d-flex justify-content-between mb-2">
-									<span class="text-muted">Tạm tính:</span>
-									<span style="font-weight: 600;" id="cart-summary-subtotal"><fmt:formatNumber value="${totalAmount}" pattern="#,###" /> VNĐ</span>
+			<div id="cart-content-wrapper">
+				<c:choose>
+					<c:when test="${not empty ProductInCart}">
+						<div class="row">
+							<div class="col-lg-8 mb-4 mb-lg-0">
+								<div class="tf-card" style="overflow: hidden;">
+									<div class="table-responsive">
+										<table class="tf-table">
+											<thead>
+												<tr>
+													<th style="width: 96px;" class="text-center">Sản phẩm</th>
+													<th>Thông tin</th>
+													<th class="text-center">Đơn giá</th>
+													<th class="text-center">Số lượng</th>
+													<th class="text-right">Thành tiền</th>
+													<th class="text-center" style="width: 64px;">Xóa</th>
+												</tr>
+											</thead>
+											<tbody>
+												<c:set var="totalAmount" value="0" />
+												<c:forEach var="pic" items="${ProductInCart}">
+													<c:set var="subtotal" value="${pic.product.productPrice * pic.cartQuantity}" />
+													<c:set var="totalAmount" value="${totalAmount + subtotal}" />
+													<tr id="cart-row-${pic.product.productId}" style="transition: opacity 0.25s ease;">
+														<td class="text-center">
+															<a href="${pageContext.request.contextPath}/single-product?productId=${pic.product.productId}">
+																<img src="${pageContext.request.contextPath}/template/web/images/products/${pic.product.productImage}"
+																	alt="<c:out value='${pic.product.productName}'/>"
+																	style="width: 68px; height: 68px; object-fit: contain; border-radius: 10px; border: 1px solid var(--tf-border); background: #fafafa; padding: 3px;">
+															</a>
+														</td>
+														<td>
+															<a href="${pageContext.request.contextPath}/single-product?productId=${pic.product.productId}"
+															   style="font-weight: 700; color: var(--tf-ink); text-decoration: none; line-height: 1.4; display: block;">
+																<c:out value="${pic.product.productName}" />
+															</a>
+														</td>
+														<td class="text-center" style="color: var(--tf-ink-2); font-weight: 600; white-space: nowrap;">
+															<fmt:formatNumber value="${pic.product.productPrice}" pattern="#,###" /> VNĐ
+														</td>
+														<td class="text-center">
+															<div class="ct-qty-ctrl">
+																<a href="javascript:void(0);" onclick="return handleCartQty(event, 'dec', ${pic.product.productId});" class="ct-qty-btn" aria-label="Giảm số lượng">−</a>
+																<span class="ct-qty-val cart-item-qty">${pic.cartQuantity}</span>
+																<a href="javascript:void(0);" onclick="return handleCartQty(event, 'inc', ${pic.product.productId});" class="ct-qty-btn" aria-label="Tăng số lượng">+</a>
+															</div>
+														</td>
+														<td class="text-right" style="color: var(--tf-primary); font-weight: 800; white-space: nowrap;">
+															<span class="cart-item-subtotal"><fmt:formatNumber value="${subtotal}" pattern="#,###" /> VNĐ</span>
+														</td>
+														<td class="text-center">
+															<a href="javascript:void(0);"
+															   onclick="return handleCartDelete(event, ${pic.product.productId});"
+															   class="ct-remove-btn" title="Xóa sản phẩm" aria-label="Xóa sản phẩm">
+																<i class="fa fa-trash-o" style="font-size: 17px;"></i>
+															</a>
+														</td>
+													</tr>
+												</c:forEach>
+											</tbody>
+										</table>
+									</div>
 								</div>
-								<div class="d-flex justify-content-between mb-3">
-									<span class="text-muted">Phí vận chuyển:</span>
-									<span class="text-success font-weight-bold">Miễn phí</span>
-								</div>
-								<div class="d-flex justify-content-between pt-3 border-top mb-4">
-									<span style="font-weight: 700; font-size: 16px;">Tổng cộng:</span>
-									<span style="font-weight: 800; font-size: 20px; color: #e91e63;" id="cart-summary-total">
-										<fmt:formatNumber value="${totalAmount}" pattern="#,###" /> VNĐ
-									</span>
-								</div>
-								<div class="cart-summary-button">
-									<a class="btn" href="checkout" style="background: #e91e63; color: #fff; border: none; border-radius: 8px; width: 100%; padding: 12px; font-weight: 700; box-shadow: 0 4px 12px rgba(233,30,99,0.3); text-align: center; display: block;">
-										Tiến hành thanh toán <i class="fa fa-arrow-right ml-1"></i>
+							</div>
+
+							<div class="col-lg-4">
+								<aside class="tf-card ct-summary-sticky">
+									<h2 style="font-size: 17.5px; font-weight: 700; margin: 0 0 18px 0; padding-bottom: 14px; border-bottom: 1px solid var(--tf-border);">
+										Tóm tắt đơn hàng
+									</h2>
+									<div class="d-flex justify-content-between mb-2" style="font-size: 14px;">
+										<span style="color: var(--tf-muted);">Tạm tính</span>
+										<strong id="cart-summary-subtotal"><fmt:formatNumber value="${totalAmount}" pattern="#,###" /> VNĐ</strong>
+									</div>
+									<div class="d-flex justify-content-between mb-3" style="font-size: 14px;">
+										<span style="color: var(--tf-muted);">Phí vận chuyển</span>
+										<strong style="color: var(--tf-success);">Miễn phí</strong>
+									</div>
+									<div class="d-flex justify-content-between align-items-baseline pt-3 border-top mb-4">
+										<span style="font-weight: 700; font-size: 15.5px;">Tổng cộng</span>
+										<span style="font-weight: 800; font-size: 22px; color: var(--tf-primary);" id="cart-summary-total">
+											<fmt:formatNumber value="${totalAmount}" pattern="#,###" /> VNĐ
+										</span>
+									</div>
+									<a class="tf-btn-primary" href="${pageContext.request.contextPath}/checkout" style="width: 100%; height: 46px;">
+										<span>Tiến hành thanh toán</span>
+										<i class="fa fa-arrow-right"></i>
 									</a>
-								</div>
+									<a class="tf-btn-outline mt-2" href="${pageContext.request.contextPath}/home#shop-products" style="width: 100%;">
+										Tiếp tục chọn sản phẩm
+									</a>
+								</aside>
 							</div>
 						</div>
-					</div>
-				</c:when>
-				<c:otherwise>
-					<div class="row">
-						<div class="col-12 text-center py-5" style="background: #fff; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #ebebeb;">
-							<div style="font-size: 60px; color: #ddd; margin-bottom: 20px;">
-								<i class="fa fa-shopping-basket"></i>
-							</div>
-							<h3 style="font-weight: 700; margin-bottom: 10px;">Giỏ hàng của bạn đang trống</h3>
-							<p class="text-muted mb-4">Hãy khám phá thêm hàng ngàn sản phẩm làm đẹp chính hãng và nhận tư vấn từ AI!</p>
-							<a href="${pageContext.request.contextPath}/home" class="btn" style="background: #e91e63; color: #fff; padding: 12px 30px; border-radius: 8px; font-weight: 600;">
-								<i class="fa fa-shopping-bag mr-2"></i> Mua sắm ngay
+					</c:when>
+					<c:otherwise>
+						<div class="tf-card tf-empty">
+							<div class="tf-empty-icon" aria-hidden="true"><i class="fa fa-shopping-basket"></i></div>
+							<h3>Giỏ hàng của bạn đang trống</h3>
+							<p>Hãy khám phá các dòng mỹ phẩm chính hãng và nhận gợi ý chăm sóc da cá nhân hóa từ AI.</p>
+							<a href="${pageContext.request.contextPath}/home" class="tf-btn-primary">
+								<i class="fa fa-shopping-bag"></i> Khám phá sản phẩm
 							</a>
 						</div>
-					</div>
-				</c:otherwise>
-			</c:choose>
+					</c:otherwise>
+				</c:choose>
+			</div>
 		</div>
-	</div>
-	<!--Cart section end-->
+	</main>
 
 	<script>
 	function formatVND(amount) {
@@ -146,20 +193,15 @@
 	}
 
 	function renderEmptyCart() {
-		var emptyHtml = '<div class="row">' +
-			'<div class="col-12 text-center py-5" style="background: #fff; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #ebebeb;">' +
-				'<div style="font-size: 60px; color: #ddd; margin-bottom: 20px;">' +
-					'<i class="fa fa-shopping-basket"></i>' +
-				'</div>' +
-				'<h3 style="font-weight: 700; margin-bottom: 10px;">Giỏ hàng của bạn đang trống</h3>' +
-				'<p class="text-muted mb-4">Hãy khám phá thêm hàng ngàn sản phẩm làm đẹp chính hãng và nhận tư vấn từ AI!</p>' +
-				'<a href="${pageContext.request.contextPath}/home" class="btn" style="background: #e91e63; color: #fff; padding: 12px 30px; border-radius: 8px; font-weight: 600;">' +
-					'<i class="fa fa-shopping-bag mr-2"></i> Mua sắm ngay' +
-				'</a>' +
-			'</div>' +
-		'</div>';
 		var wrapper = document.getElementById('cart-content-wrapper');
-		if (wrapper) wrapper.innerHTML = emptyHtml;
+		if (!wrapper) return;
+		wrapper.innerHTML =
+			'<div class="tf-card tf-empty">' +
+				'<div class="tf-empty-icon" aria-hidden="true"><i class="fa fa-shopping-basket"></i></div>' +
+				'<h3>Giỏ hàng của bạn đang trống</h3>' +
+				'<p>Hãy khám phá các dòng mỹ phẩm chính hãng và nhận gợi ý chăm sóc da cá nhân hóa từ AI.</p>' +
+				'<a href="${pageContext.request.contextPath}/home" class="tf-btn-primary"><i class="fa fa-shopping-bag"></i> Khám phá sản phẩm</a>' +
+			'</div>';
 	}
 
 	var isCartUpdating = false;
@@ -172,8 +214,8 @@
 		if (row) row.style.opacity = '0.5';
 
 		var xhr = new XMLHttpRequest();
-		var url = '${pageContext.request.contextPath}/cart?action=' + encodeURIComponent(action) + 
-		          '&productId=' + encodeURIComponent(productId) + 
+		var url = '${pageContext.request.contextPath}/cart?action=' + encodeURIComponent(action) +
+		          '&productId=' + encodeURIComponent(productId) +
 		          '&ajax=true';
 
 		xhr.open('GET', url, true);
@@ -191,16 +233,12 @@
 							if (res.isEmpty) {
 								renderEmptyCart();
 							} else if (res.isDeleted) {
-								if (row && row.parentNode) {
-									row.parentNode.removeChild(row);
-								}
+								if (row && row.parentNode) row.parentNode.removeChild(row);
 								var subEl = document.getElementById('cart-summary-subtotal');
 								var totEl = document.getElementById('cart-summary-total');
 								if (subEl) subEl.textContent = formatVND(res.totalAmount);
 								if (totEl) totEl.textContent = formatVND(res.totalAmount);
-								if (window.showAppToast) {
-									window.showAppToast('Đã xóa sản phẩm khỏi giỏ hàng!', 'info');
-								}
+								if (window.showAppToast) window.showAppToast('Đã xóa sản phẩm khỏi giỏ hàng!', 'info');
 							} else {
 								if (row) {
 									var qtyEl = row.querySelector('.cart-item-qty');
@@ -208,42 +246,23 @@
 									if (qtyEl) qtyEl.textContent = res.quantity;
 									if (subtotalEl) subtotalEl.textContent = formatVND(res.subtotal);
 								}
-								var subEl = document.getElementById('cart-summary-subtotal');
-								var totEl = document.getElementById('cart-summary-total');
-								if (subEl) subEl.textContent = formatVND(res.totalAmount);
-								if (totEl) totEl.textContent = formatVND(res.totalAmount);
+								var subEl2 = document.getElementById('cart-summary-subtotal');
+								var totEl2 = document.getElementById('cart-summary-total');
+								if (subEl2) subEl2.textContent = formatVND(res.totalAmount);
+								if (totEl2) totEl2.textContent = formatVND(res.totalAmount);
 							}
 
-							if (typeof res.totalItems !== 'undefined') {
-								if (window.updateHeaderCartBadge) {
-									window.updateHeaderCartBadge(res.totalItems);
-								} else {
-									var badge = document.querySelector('.header-cart a span');
-									if (badge) {
-										badge.textContent = res.totalItems;
-										badge.style.display = res.totalItems > 0 ? 'inline-block' : 'none';
-									}
-								}
+							if (typeof res.totalItems !== 'undefined' && window.updateHeaderCartBadge) {
+								window.updateHeaderCartBadge(res.totalItems);
 							}
-						} else {
-							if (window.showAppToast) {
-								window.showAppToast(res.message || 'Có lỗi xảy ra, vui lòng thử lại!', 'warning');
-							}
+						} else if (window.showAppToast) {
+							window.showAppToast(res.message || 'Có lỗi xảy ra, vui lòng thử lại!', 'warning');
 						}
-					} catch(e) {
-						console.error(e);
+					} catch(err) {
+						console.error(err);
 					}
 				} else if (xhr.status === 401) {
-					if (window.showAppToast) {
-						window.showAppToast('Vui lòng đăng nhập!', 'warning');
-					}
-					setTimeout(function() {
-						window.location.href = '${pageContext.request.contextPath}/login';
-					}, 1500);
-				} else {
-					if (window.showAppToast) {
-						window.showAppToast('Không thể kết nối đến máy chủ. Vui lòng thử lại!', 'error');
-					}
+					window.location.href = '${pageContext.request.contextPath}/login';
 				}
 			}
 		};
@@ -252,76 +271,18 @@
 	}
 
 	function handleCartQty(e, action, productId) {
-		if (e) {
-			e.preventDefault();
-			e.stopPropagation();
-		}
+		if (e) { e.preventDefault(); e.stopPropagation(); }
 		return executeCartAction(action, productId);
 	}
 
 	function handleCartDelete(e, productId) {
-		if (e) {
-			e.preventDefault();
-			e.stopPropagation();
-		}
+		if (e) { e.preventDefault(); e.stopPropagation(); }
 		if (confirm('Bạn có chắc chắn muốn xóa sản phẩm này khỏi giỏ hàng?')) {
 			return executeCartAction('delete', productId);
 		}
 		return false;
 	}
 	</script>
-
-	<!--Brand section start-->
-	<div
-		class="brand-section section border-top pt-90 pt-lg-70 pt-md-65 pt-sm-55 pt-xs-40 pb-100 pb-lg-80 pb-md-70 pb-sm-60 pb-xs-50">
-		<div class="container">
-			<div class="row">
-
-				<!--Brand Slider start-->
-				<div class="tf-element-carousel section"
-					data-slick-options='{
-                "slidesToShow": 5,
-                "slidesToScroll": 1,
-                "infinite": true,
-                "arrows": false,
-                "autoplay": true
-                }'
-					data-slick-responsive='[
-                {"breakpoint":1199, "settings": {
-                "slidesToShow": 4
-                }},
-                {"breakpoint":992, "settings": {
-                "slidesToShow": 4
-                }},
-                {"breakpoint":768, "settings": {
-                "slidesToShow": 3
-                }},
-                {"breakpoint":576, "settings": {
-                "slidesToShow": 1
-                }}
-                ]'>
-					<div class="brand col">
-						<a href="#"><img src="assets/images/brands/brand-1.png" alt=""></a>
-					</div>
-					<div class="brand col">
-						<a href="#"><img src="assets/images/brands/brand-2.png" alt=""></a>
-					</div>
-					<div class="brand col">
-						<a href="#"><img src="assets/images/brands/brand-3.png" alt=""></a>
-					</div>
-					<div class="brand col">
-						<a href="#"><img src="assets/images/brands/brand-4.png" alt=""></a>
-					</div>
-					<div class="brand col">
-						<a href="#"><img src="assets/images/brands/brand-5.png" alt=""></a>
-					</div>
-				</div>
-				<!--Brand Slider end-->
-
-			</div>
-		</div>
-	</div>
-	<!--Brand section end-->
 
 	<%@include file="/common/web/footer.jsp"%>
 </body>
