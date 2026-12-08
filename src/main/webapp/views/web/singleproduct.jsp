@@ -1,322 +1,434 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8"
-	pageEncoding="UTF-8"%>
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ include file="/common/taglib.jsp"%>
 <!DOCTYPE html>
-<html>
+<html lang="vi">
 <head>
 <meta charset="UTF-8">
-<title>Single-Product</title>
-</head>
+<title><c:out value="${product.productName}" /> - TheFace Cosmetics</title>
 <style>
-.wishlist-compare-btn a.wishlist-btn::before,
-.wishlist-compare-btn a.wishlist-btn:before {
-	content: none !important;
-	display: none !important;
+.sp-main-card {
+	padding: 32px;
+	margin-bottom: 28px;
 }
-.wishlist-compare-btn a.wishlist-btn {
-	display: inline-flex !important;
+.sp-gallery-box {
+	position: relative;
+	background: #fafafa;
+	border: 1px solid var(--tf-border);
+	border-radius: 16px;
+	padding: 28px;
+	display: flex;
 	align-items: center;
 	justify-content: center;
+	min-height: 360px;
+}
+.sp-gallery-box img {
+	max-height: 320px;
+	width: 100%;
+	object-fit: contain;
+}
+.sp-meta-pills {
+	display: flex;
+	flex-wrap: wrap;
 	gap: 8px;
-	width: auto !important;
-	min-width: 180px;
-	padding: 0 20px;
-	border-radius: 6px;
+	margin-bottom: 10px;
+}
+.sp-meta-pill {
+	font-size: 12px;
+	font-weight: 700;
+	padding: 4px 11px;
+	border-radius: 999px;
+	background: #f3f4f6;
+	color: var(--tf-ink-2);
+}
+.sp-meta-pill.is-brand {
+	background: var(--tf-primary-soft);
+	color: var(--tf-primary);
+}
+.sp-title {
+	font-size: 26px;
+	font-weight: 800;
+	color: var(--tf-ink);
+	line-height: 1.3;
+	margin: 0 0 12px 0;
+}
+.sp-price-box {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 12px;
+	padding: 14px 18px;
+	background: var(--tf-bg-rose);
+	border: 1px solid #fce7f3;
+	border-radius: 12px;
+	margin: 16px 0 18px;
+}
+.sp-price-val {
+	font-size: 26px;
+	font-weight: 800;
+	color: var(--tf-primary);
+}
+.sp-stock-badge {
+	font-size: 12.5px;
+	font-weight: 700;
+	padding: 4px 10px;
+	border-radius: 999px;
+}
+.sp-desc {
+	font-size: 14.5px;
+	color: var(--tf-ink-2);
+	line-height: 1.7;
+	margin-bottom: 22px;
+}
+.sp-buy-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 20px;
+}
+.sp-qty-input {
+	width: 88px;
+	height: 46px;
+	border: 1.5px solid var(--tf-border-strong);
+	border-radius: 10px;
+	text-align: center;
+	font-size: 15px;
+	font-weight: 700;
+	color: var(--tf-ink);
+}
+.sp-add-btn {
+	height: 46px;
+	padding: 0 28px;
+	border-radius: 10px;
+	border: none;
+	background: var(--tf-primary);
+	color: #fff;
+	font-size: 14.5px;
+	font-weight: 700;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	box-shadow: 0 6px 16px rgba(233, 30, 99, 0.28);
+	transition: background 0.2s ease, transform 0.15s ease;
+}
+.sp-add-btn:hover:not(:disabled) {
+	background: var(--tf-primary-hover);
+	transform: translateY(-1px);
+}
+.sp-wish-btn {
+	height: 46px;
+	padding: 0 18px;
+	border-radius: 10px;
+	border: 1.5px solid var(--tf-border-strong);
+	background: #fff;
+	color: var(--tf-ink-2) !important;
+	font-size: 14px;
+	font-weight: 600;
+	text-decoration: none !important;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	transition: all 0.2s ease;
+}
+.sp-wish-btn:hover {
+	border-color: var(--tf-primary);
+	color: var(--tf-primary) !important;
+	background: var(--tf-primary-soft);
+}
+.sp-guarantees {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	gap: 10px;
+	padding-top: 18px;
+	border-top: 1px solid var(--tf-border);
+	font-size: 13px;
+	color: var(--tf-muted);
+}
+.sp-guarantees div {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.sp-guarantees i {
+	color: var(--tf-success);
+}
+.sp-review-card {
+	padding: 28px;
+	margin-bottom: 32px;
+}
+@media (max-width: 767px) {
+	.sp-main-card, .sp-review-card {
+		padding: 20px 16px;
+	}
+	.sp-title {
+		font-size: 21px;
+	}
 }
 </style>
-<body>
+</head>
 <body>
 	<%@include file="/common/web/header.jsp"%>
 
-	<div class="page-banner-section section bg-gray">
+	<main class="tf-page">
 		<div class="container">
-			<div class="row">
-				<div class="col">
-					<div class="page-banner text-center">
-						<h1 style="margin: 0 !important;">Sản phẩm</h1>
-						<ul class="page-breadcrumb">
-							<li><a href="index.html">Home</a></li>
-							<li>Sản phẩm</li>
-						</ul>
+			<!-- Breadcrumb -->
+			<div class="tf-page-head" style="margin-bottom: 18px;">
+				<ul class="tf-breadcrumb">
+					<li><a href="${pageContext.request.contextPath}/home">Trang chủ</a></li>
+					<li>/</li>
+					<li>Chi tiết sản phẩm</li>
+				</ul>
+			</div>
+
+			<!-- Main Product Detail Card -->
+			<section class="tf-card sp-main-card">
+				<div class="row align-items-center">
+					<div class="col-lg-5 mb-4 mb-lg-0">
+						<div class="sp-gallery-box">
+							<c:if test="${product.discountPercent > 0}">
+								<span class="tf-tag-sale">Giảm ${product.discountPercent}%</span>
+							</c:if>
+							<img src="${pageContext.request.contextPath}/template/web/images/products/${product.productImage}"
+								 alt="<c:out value='${product.productName}'/>">
+						</div>
 					</div>
 
-				</div>
-			</div>
-		</div>
-	</div>
-	<!-- Single Product Section Start -->
-	<!-- Single Product Section Start -->
-	<div
-		class="single-product-section section pt-30 pt-lg-80 pt-md-70 pt-sm-60 pt-xs-50 pb-100 pb-lg-80 pb-md-70 pb-sm-30 pb-xs-20">
-		<div class="container">
-			<div class="row">
-				<div class="col-md-5">
-					<!-- Product Details Left -->
-					<!--Product Details Left -->
-					<img
-						src="${pageContext.request.contextPath}/template/web/images/products/${product.productImage}"
-						alt="${product.productName}">
-				</div>
-				<div class="col-md-7">
-					<!--Product Details Content Start-->
-					<div class="product-details-content">
-						<h2>${product.productName}</h2>
-						<div class="single-product-reviews d-flex align-items-center" id="top-product-stars" style="gap: 8px; margin-bottom: 12px;">
+					<div class="col-lg-7">
+						<div class="sp-meta-pills">
+							<c:if test="${not empty product.productBrand}">
+								<span class="sp-meta-pill is-brand"><c:out value="${product.productBrand}" /></span>
+							</c:if>
+							<c:if test="${not empty product.productOrigin}">
+								<span class="sp-meta-pill">Xuất xứ: <c:out value="${product.productOrigin}" /></span>
+							</c:if>
+							<c:if test="${product.productSoldQuantity > 0}">
+								<span class="sp-meta-pill">Đã bán: ${product.productSoldQuantity}</span>
+							</c:if>
+						</div>
+
+						<h1 class="sp-title"><c:out value="${product.productName}" /></h1>
+
+						<div class="single-product-reviews d-flex align-items-center" id="top-product-stars" style="gap: 8px;">
 							<span class="top-stars-icons" style="color: #ffb400; font-size: 16px; letter-spacing: 1px;">
 								<c:forEach var="i" begin="1" end="5">
 									<c:choose>
-										<c:when test="${averageRating >= i - 0.25}">
-											<i class="fa fa-star"></i>
-										</c:when>
-										<c:when test="${averageRating >= i - 0.75}">
-											<i class="fa fa-star-half-o"></i>
-										</c:when>
-										<c:otherwise>
-											<i class="fa fa-star-o"></i>
-										</c:otherwise>
+										<c:when test="${averageRating >= i - 0.25}"><i class="fa fa-star"></i></c:when>
+										<c:when test="${averageRating >= i - 0.75}"><i class="fa fa-star-half-o"></i></c:when>
+										<c:otherwise><i class="fa fa-star-o"></i></c:otherwise>
 									</c:choose>
 								</c:forEach>
 							</span>
-							<span id="top-rating-summary" style="font-size: 14px; color: #555; font-weight: 600;">
+							<span id="top-rating-summary" style="font-size: 14px; color: var(--tf-ink-2); font-weight: 600;">
 								<c:choose>
 									<c:when test="${reviewCount > 0}">
-										<strong style="color: #e91e63;">${averageRatingFormatted}</strong>/5 (<span class="review-count-number">${reviewCount}</span> đánh giá)
+										<strong style="color: var(--tf-primary);">${averageRatingFormatted}</strong>/5 (<span class="review-count-number">${reviewCount}</span> đánh giá)
 									</c:when>
-									<c:otherwise>
-										Chưa có đánh giá
-									</c:otherwise>
+									<c:otherwise>Chưa có đánh giá</c:otherwise>
 								</c:choose>
 							</span>
 						</div>
-						<div class="single-product-price">
-							<span class="price new-price" style="color: #e91e63; font-size: 24px; font-weight: 700;">
+
+						<div class="sp-price-box">
+							<span class="sp-price-val">
 								<fmt:formatNumber value="${product.productPrice}" pattern="#,###" /> VNĐ
 							</span>
+							<c:choose>
+								<c:when test="${product.productQuantity > 0}">
+									<span class="sp-stock-badge tf-status-completed">Còn hàng (${product.productQuantity})</span>
+								</c:when>
+								<c:otherwise>
+									<span class="sp-stock-badge tf-status-canceled">Tạm hết hàng</span>
+								</c:otherwise>
+							</c:choose>
 						</div>
-						<div class="product-description">
-							<p>${product.productDescription}</p>
-						</div>
-						<div class="single-product-quantity">
-							<form class="add-quantity" id="form-add-to-cart" action="single-product" method="post" onsubmit="return handleAddToCartAjax(event);">
-							 <input type="hidden" name="actionType" value="addToCart">
-								<div class="product-quantity">
-									<input type="hidden" name="productId" value="${productId}">
-									<input name="quantity" id="cart-quantity-input" value="1" min="1" type="number">
-								</div>
-								<div class="add-to-link">
-									<button class="product-add-btn" id="btn-add-to-cart" type="submit" data-text="add to cart">Add to Cart</button>
-								</div>
-							</form>
-						</div>
-						<div class="wishlist-compare-btn">
-							<a href="${pageContext.request.contextPath}/wishlist?action=${isWishlisted ? 'remove' : 'add'}&productId=${productId}"
-							   class="wishlist-btn btn-wishlist-ajax"
-							   data-product-id="${productId}"
-							   data-wishlisted="${isWishlisted}"
-							   onclick="return handleWishlistGlobal(event, this, '${productId}');">
-								<i class="fa ${isWishlisted ? 'fa-heart' : 'fa-heart-o'}" style="${isWishlisted ? 'color: #e91e63;' : ''}"></i>
-								<span>${isWishlisted ? 'Đã yêu thích' : 'Thêm vào yêu thích'}</span>
-							</a>
-						</div>
-						<div class="product-meta">
-							<span class="posted-in"> Categories: <a href="#">Accessories</a>,
-								<a href="#">Electronics</a>
-							</span>
-						</div>
-					</div>
-					<!--Product Details Content End-->
-				</div>
-			</div>
-		</div>
-	</div>
-	<!--Product Description Review Section Start-->
-	<div class="product-description-review-section section">
-		<div class="container">
-			<div class="row">
-				<div class="col-md-12">
-					<div class="product-review-tab">
 
-						<!--Review And Description Tab Content Start-->
-						<div class="tab-content product-review-content-tab" id="myTabContent-4">
-							<div class="tab-pane fade active show" id="reviews">
-								<div class="review-page-comment mt-30">
-									<!-- Review Stats Summary -->
-									<div class="row mb-40">
-										<div class="col-md-4 text-center p-4 border rounded" style="background: #fafafa;">
-											<h1 style="font-size: 48px; font-weight: 800; color: #e91e63; margin-bottom: 0;" id="rating-avg-number">${averageRatingFormatted}</h1>
-											<div class="rating my-2" style="color: #ffb400; font-size: 18px;" id="rating-avg-stars">
-												<c:forEach var="i" begin="1" end="5">
-													<c:choose>
-														<c:when test="${averageRating >= i - 0.25}">
-															<i class="fa fa-star"></i>
-														</c:when>
-														<c:when test="${averageRating >= i - 0.75}">
-															<i class="fa fa-star-half-o"></i>
-														</c:when>
-														<c:otherwise>
-															<i class="fa fa-star-o"></i>
-														</c:otherwise>
-													</c:choose>
-												</c:forEach>
-											</div>
-											<p class="text-muted mb-0">Dựa trên <span class="review-count-number">${reviewCount}</span> lượt đánh giá</p>
-										</div>
-										<div class="col-md-8 pl-md-4 mt-3 mt-md-0 d-flex flex-column justify-content-center">
-											<h4 style="font-weight: 700;">Đánh giá từ khách hàng</h4>
-											<p class="text-muted">Chia sẻ trải nghiệm thực tế của bạn khi sử dụng sản phẩm này để giúp cộng đồng làm đẹp có thêm thông tin hữu ích.</p>
-										</div>
-									</div>
+						<p class="sp-desc"><c:out value="${product.productDescription}" /></p>
 
-									<div class="row">
-										<!-- Review List -->
-										<div class="col-lg-7 col-md-12">
-											<h4 class="mb-25" style="font-weight: 700; border-bottom: 2px solid #e91e63; display: inline-block; padding-bottom: 5px;">
-												Nhận xét (<span class="review-count-number">${reviewCount}</span>)
-											</h4>
-											<div id="no-review-placeholder" class="alert alert-light text-center p-4 border" style="border-radius: 8px; ${not empty reviews ? 'display: none;' : ''}">
-												<i class="fa fa-commenting-o fa-3x text-muted mb-3 d-block"></i>
-												Chưa có đánh giá nào cho sản phẩm này. Hãy là người đầu tiên chia sẻ cảm nhận!
-											</div>
-											<ul class="list-unstyled" id="review-items-container">
-												<c:forEach var="review" items="${reviews}">
-													<li class="media mb-25 p-3 rounded" style="background: #fff; border: 1px solid #ebebeb; box-shadow: 0 2px 6px rgba(0,0,0,0.03);">
-														<div class="mr-3" style="width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #e91e63, #ff4081); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex-shrink: 0;">
-															${fn:substring(review.userName, 0, 1)}
-														</div>
-														<div class="media-body">
-															<div class="d-flex justify-content-between align-items-center mb-1">
-																<h6 class="mt-0 mb-0" style="font-weight: 700; color: #222;">${review.userName}</h6>
-																<small class="text-muted">
-																	<i class="fa fa-calendar-o"></i> <fmt:formatDate value="${review.reviewDate}" pattern="dd/MM/yyyy" />
-																</small>
-															</div>
-															<div class="rating mb-2" style="color: #ffb400; font-size: 13px;">
-																<c:forEach var="i" begin="1" end="5">
-																	<i class="fa ${i <= review.rating ? 'fa-star' : 'fa-star-o'}"></i>
-																</c:forEach>
-															</div>
-															<p style="color: #555; line-height: 1.6; margin: 0; font-size: 14px;">${review.comment}</p>
-														</div>
-													</li>
-												</c:forEach>
-											</ul>
-										</div>
-
-										<!-- Review Form -->
-										<div class="col-lg-5 col-md-12 mt-4 mt-lg-0">
-											<div class="card border-0" style="background: #fafafa; border-radius: 12px; padding: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
-												<h4 class="mb-20" style="font-weight: 700; color: #222;">Viết đánh giá của bạn</h4>
-												<c:choose>
-													<c:when test="${not empty sessionScope.userId}">
-														<form id="form-add-review" action="single-product" method="post" onsubmit="return submitReviewAjax(event);">
-															<input type="hidden" name="actionType" value="addReview">
-															<input type="hidden" name="productId" value="${productId}">
-
-															<div class="form-group mb-20">
-																<label style="font-weight: 600; color: #444;">Chọn mức độ hài lòng:</label>
-																<select class="form-control" name="rating" id="review-rating" required style="border-radius: 8px; height: 42px;">
-																	<option value="5">★★★★★ - Tuyệt vời (5 sao)</option>
-																	<option value="4">★★★★☆ - Hài lòng (4 sao)</option>
-																	<option value="3">★★★☆☆ - Bình thường (3 sao)</option>
-																	<option value="2">★★☆☆☆ - Kém (2 sao)</option>
-																	<option value="1">★☆☆☆☆ - Rất thất vọng (1 sao)</option>
-																</select>
-															</div>
-
-															<div class="form-group mb-20">
-																<label style="font-weight: 600; color: #444;">Cảm nhận chi tiết:</label>
-																<textarea class="form-control" name="comment" id="review-comment" rows="4" 
-																	placeholder="Mùi hương, kết cấu, hiệu quả dưỡng da, độ lành tính..." 
-																	required style="border-radius: 8px; font-size: 13.5px;"></textarea>
-															</div>
-
-															<div id="review-alert-msg" style="display: none;" class="mb-3"></div>
-
-															<button type="submit" id="btn-submit-review" class="btn" style="background: #e91e63; color: #fff; font-weight: 600; border-radius: 8px; width: 100%; padding: 12px; border: none; box-shadow: 0 4px 10px rgba(233,30,99,0.3); transition: all 0.3s ease;">
-																<i class="fa fa-paper-plane mr-1"></i> Gửi đánh giá ngay
-															</button>
-														</form>
-													</c:when>
-													<c:otherwise>
-														<div class="text-center py-4">
-															<i class="fa fa-lock fa-3x text-muted mb-3 d-block"></i>
-															<p class="text-muted">Bạn cần đăng nhập để gửi nhận xét và đánh giá sản phẩm.</p>
-															<a href="${pageContext.request.contextPath}/login" class="btn" style="background: #e91e63; color: #fff; font-weight: 600; border-radius: 8px; padding: 10px 24px;">Đăng nhập ngay</a>
-														</div>
-													</c:otherwise>
-												</c:choose>
-											</div>
-										</div>
-									</div>
-								</div>
+						<form id="form-add-to-cart" action="${pageContext.request.contextPath}/single-product" method="post" onsubmit="return handleAddToCartAjax(event);">
+							<input type="hidden" name="actionType" value="addToCart">
+							<input type="hidden" name="productId" value="${productId}">
+							<div class="sp-buy-row">
+								<input class="sp-qty-input" name="quantity" id="cart-quantity-input" value="1" min="1" max="${product.productQuantity > 0 ? product.productQuantity : 99}" type="number" aria-label="Số lượng">
+								<button class="sp-add-btn" id="btn-add-to-cart" type="submit" ${product.productQuantity <= 0 ? 'disabled' : ''}>
+									<i class="fa fa-shopping-bag"></i>
+									<span>Thêm vào giỏ hàng</span>
+								</button>
+								<a href="${pageContext.request.contextPath}/wishlist?action=add&productId=${productId}"
+								   class="sp-wish-btn wishlist-btn tf-wish-full"
+								   data-product-id="${productId}"
+								   onclick="return handleWishlistGlobal(event, this, '${productId}');">
+									<i class="fa ${isWishlisted ? 'fa-heart' : 'fa-heart-o'}" style="${isWishlisted ? 'color: #e91e63;' : ''}"></i>
+									<span>${isWishlisted ? 'Đã yêu thích' : 'Yêu thích'}</span>
+								</a>
 							</div>
-						</div>
-						<!--Review And Description Tab Content End-->
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-	<!--Product Description Review Section Start-->
+						</form>
 
-
-
-	<!-- Similar Products Section Start -->
-	<c:if test="${not empty similarProducts}">
-		<div class="product-section section pt-50 pb-50">
-			<div class="container">
-				<div class="row">
-					<div class="col-12">
-						<div class="section-title text-center mb-40">
-							<span class="sub-title" style="color: #e83a6f; font-weight: 600;"><i class="fa fa-magic"></i></span>
-							<h2>Sản Phẩm Tương Tự</h2>
+						<div class="sp-guarantees">
+							<div><i class="fa fa-check-circle"></i> Cam kết chính hãng 100%</div>
+							<div><i class="fa fa-truck"></i> Miễn phí giao hàng toàn quốc</div>
+							<div><i class="fa fa-comments"></i> <a href="javascript:void(0);" onclick="if(window.openAIChat) window.openAIChat('Sản phẩm ${fn:escapeXml(product.productName)} có hợp với da của tôi không?');" style="color: var(--tf-primary); font-weight: 600; text-decoration: none;">Hỏi AI về sản phẩm này</a></div>
 						</div>
 					</div>
 				</div>
+			</section>
+
+			<!-- Reviews Section -->
+			<section class="tf-card sp-review-card">
+				<div class="row mb-4 align-items-center">
+					<div class="col-md-4 text-center p-4 rounded" style="background: var(--tf-bg); border: 1px solid var(--tf-border);">
+						<div style="font-size: 46px; font-weight: 800; color: var(--tf-primary); line-height: 1;" id="rating-avg-number">${averageRatingFormatted}</div>
+						<div class="rating my-2" style="color: #ffb400; font-size: 18px;" id="rating-avg-stars">
+							<c:forEach var="i" begin="1" end="5">
+								<c:choose>
+									<c:when test="${averageRating >= i - 0.25}"><i class="fa fa-star"></i></c:when>
+									<c:when test="${averageRating >= i - 0.75}"><i class="fa fa-star-half-o"></i></c:when>
+									<c:otherwise><i class="fa fa-star-o"></i></c:otherwise>
+								</c:choose>
+							</c:forEach>
+						</div>
+						<p class="mb-0" style="color: var(--tf-muted); font-size: 13.5px;">Dựa trên <span class="review-count-number">${reviewCount}</span> lượt đánh giá</p>
+					</div>
+					<div class="col-md-8 pl-md-4 mt-3 mt-md-0">
+						<h2 style="font-size: 20px; font-weight: 700; margin-bottom: 6px;">Đánh giá thực tế từ khách hàng</h2>
+						<p style="color: var(--tf-muted); font-size: 14px; margin: 0;">Chia sẻ cảm nhận về kết cấu, mùi hương và hiệu quả trên làn da của bạn để giúp cộng đồng mua sắm chuẩn xác hơn.</p>
+					</div>
+				</div>
+
 				<div class="row">
-					<c:forEach var="simProd" items="${similarProducts}">
-						<div class="col-lg-3 col-md-4 col-sm-6 col-12 mb-30">
-							<div class="single-product p-3" style="background: #fff; height: 100%; display: flex; flex-direction: column; justify-content: space-between; border-radius: 12px; border: 1px solid #ebebeb; box-shadow: 0 4px 15px rgba(0,0,0,0.03);">
-								<div>
-									<div class="product-img mb-2" style="position: relative; overflow: hidden; border-radius: 8px;">
-										<a href="${pageContext.request.contextPath}/single-product?productId=${simProd.productId}">
-											<img src="${pageContext.request.contextPath}/template/web/images/products/${simProd.productImage}" 
-											     alt="${simProd.productName}" style="height: 180px; width: 100%; object-fit: contain; border-radius: 6px;">
-										</a>
-										<span style="position: absolute; top: 8px; right: 8px; background: #e91e63; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 12px; box-shadow: 0 2px 6px rgba(233,30,99,0.35);">AI Pick</span>
+					<div class="col-lg-7 col-md-12">
+						<h3 style="font-size: 16.5px; font-weight: 700; margin-bottom: 18px;">
+							Nhận xét (<span class="review-count-number">${reviewCount}</span>)
+						</h3>
+						<div id="no-review-placeholder" class="alert alert-light text-center p-4 border" style="border-radius: 12px; ${not empty reviews ? 'display: none;' : ''}">
+							Chưa có đánh giá nào cho sản phẩm này. Hãy là người đầu tiên chia sẻ cảm nhận!
+						</div>
+						<ul class="list-unstyled mb-0" id="review-items-container">
+							<c:forEach var="review" items="${reviews}">
+								<li class="media mb-3 p-3" style="background: #fff; border: 1px solid var(--tf-border); border-radius: 12px;">
+									<div class="mr-3" style="width: 44px; height: 44px; border-radius: 50%; background: var(--tf-primary-soft); color: var(--tf-primary); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; flex-shrink: 0;">
+										${fn:toUpperCase(fn:substring(review.userName, 0, 1))}
 									</div>
-									<h6 class="text-truncate text-center mb-2" title="${simProd.productName}" style="font-size: 14px; font-weight: 600; color: #444;">
-										<a href="${pageContext.request.contextPath}/single-product?productId=${simProd.productId}" style="color: inherit; text-decoration: none;">
-											${simProd.productName}
-										</a>
-									</h6>
-									<div class="text-center font-weight-bold mb-3" style="color: #ff2d55; font-size: 15.5px;">
-										<fmt:formatNumber value="${simProd.productPrice}" pattern="#,###" /> VNĐ
+									<div class="media-body">
+										<div class="d-flex justify-content-between align-items-center mb-1">
+											<strong style="font-size: 14px; color: var(--tf-ink);"><c:out value="${review.userName}" /></strong>
+											<small style="color: var(--tf-muted);">
+												<fmt:formatDate value="${review.reviewDate}" pattern="dd/MM/yyyy" />
+											</small>
+										</div>
+										<div class="mb-2" style="color: #ffb400; font-size: 13px;">
+											<c:forEach var="i" begin="1" end="5">
+												<i class="fa ${i <= review.rating ? 'fa-star' : 'fa-star-o'}"></i>
+											</c:forEach>
+										</div>
+										<p style="color: var(--tf-ink-2); line-height: 1.55; margin: 0; font-size: 14px;"><c:out value="${review.comment}" /></p>
 									</div>
-								</div>
-								<div class="d-flex justify-content-center align-items-center" style="gap: 8px;">
-									<a href="${pageContext.request.contextPath}/single-product?productId=${simProd.productId}" 
-									   style="background: #c8a27a; color: #fff; border-radius: 12px; padding: 8px 20px; font-weight: 700; font-size: 13px; text-decoration: none; border: none; letter-spacing: 0.5px; flex: 1; text-align: center; box-shadow: 0 2px 6px rgba(200,162,122,0.3); transition: background 0.2s;"
-									   onmouseover="this.style.background='#b89168'"
-									   onmouseout="this.style.background='#c8a27a'">
-										CHI TIẾT
-									</a>
-									<a href="${pageContext.request.contextPath}/wishlist?action=add&productId=${simProd.productId}" 
-									   onclick="return handleWishlistGlobal(event, this, ${simProd.productId});"
-									   style="background: #c8a27a; color: #fff; border-radius: 12px; width: 42px; height: 36px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; text-decoration: none; border: none; box-shadow: 0 2px 6px rgba(200,162,122,0.3); transition: background 0.2s;" 
-									   onmouseover="this.style.background='#b89168'"
-									   onmouseout="this.style.background='#c8a27a'"
-									   title="Thêm vào yêu thích">
-										<i class="fa fa-heart-o"></i>
-									</a>
-								</div>
+								</li>
+							</c:forEach>
+						</ul>
+					</div>
+
+					<div class="col-lg-5 col-md-12 mt-4 mt-lg-0">
+						<div style="background: var(--tf-bg); border: 1px solid var(--tf-border); border-radius: 14px; padding: 22px;">
+							<h3 style="font-size: 16.5px; font-weight: 700; margin-bottom: 16px;">Viết đánh giá của bạn</h3>
+							<c:choose>
+								<c:when test="${not empty sessionScope.userId}">
+									<form id="form-add-review" action="${pageContext.request.contextPath}/single-product" method="post" onsubmit="return submitReviewAjax(event);">
+										<input type="hidden" name="actionType" value="addReview">
+										<input type="hidden" name="productId" value="${productId}">
+
+										<div class="form-group mb-3">
+											<label for="review-rating" style="font-weight: 600; font-size: 13.5px;">Mức độ hài lòng</label>
+											<select class="form-control" name="rating" id="review-rating" required style="border-radius: 10px; height: 42px; font-size: 14px;">
+												<option value="5">★★★★★ - Tuyệt vời (5 sao)</option>
+												<option value="4">★★★★☆ - Hài lòng (4 sao)</option>
+												<option value="3">★★★☆☆ - Bình thường (3 sao)</option>
+												<option value="2">★★☆☆☆ - Chưa ưng ý (2 sao)</option>
+												<option value="1">★☆☆☆☆ - Không phù hợp (1 sao)</option>
+											</select>
+										</div>
+
+										<div class="form-group mb-3">
+											<label for="review-comment" style="font-weight: 600; font-size: 13.5px;">Cảm nhận chi tiết</label>
+											<textarea class="form-control" name="comment" id="review-comment" rows="4"
+												placeholder="Chia sẻ trải nghiệm thực tế của bạn về sản phẩm..."
+												required style="border-radius: 10px; font-size: 13.5px;"></textarea>
+										</div>
+
+										<div id="review-alert-msg" style="display: none;" class="mb-3"></div>
+
+										<button type="submit" id="btn-submit-review" class="tf-btn-primary" style="width: 100%;">
+											<i class="fa fa-paper-plane"></i> Gửi đánh giá
+										</button>
+									</form>
+								</c:when>
+								<c:otherwise>
+									<div class="text-center py-3">
+										<p style="color: var(--tf-muted); font-size: 13.5px; margin-bottom: 14px;">Đăng nhập để gửi nhận xét và chấm điểm cho sản phẩm này.</p>
+										<a href="${pageContext.request.contextPath}/login" class="tf-btn-primary">Đăng nhập ngay</a>
+									</div>
+								</c:otherwise>
+							</c:choose>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- Similar Products -->
+			<c:if test="${not empty similarProducts}">
+				<section class="pt-10">
+					<div class="tf-page-head">
+						<div>
+							<h2 style="font-size: 22px; font-weight: 800; margin: 0 0 4px 0;">Sản phẩm tương tự</h2>
+							<p>Gợi ý các sản phẩm cùng nhóm công dụng từ hệ thống AI</p>
+						</div>
+					</div>
+					<div class="row">
+						<c:forEach var="simProd" items="${similarProducts}">
+							<div class="col-lg-3 col-md-4 col-sm-6 col-12 mb-30">
+								<article class="tf-product-card">
+									<div>
+										<div class="tf-product-thumb">
+											<a href="${pageContext.request.contextPath}/single-product?productId=${simProd.productId}">
+												<img src="${pageContext.request.contextPath}/template/web/images/products/${simProd.productImage}"
+													 alt="<c:out value='${simProd.productName}'/>" loading="lazy">
+											</a>
+											<c:if test="${simProd.discountPercent > 0}">
+												<span class="tf-tag-sale">-${simProd.discountPercent}%</span>
+											</c:if>
+										</div>
+										<c:if test="${not empty simProd.productBrand}">
+											<div class="tf-product-brand"><c:out value="${simProd.productBrand}" /></div>
+										</c:if>
+										<h3 class="tf-product-title" title="<c:out value='${simProd.productName}'/>">
+											<a href="${pageContext.request.contextPath}/single-product?productId=${simProd.productId}">
+												<c:out value="${simProd.productName}" />
+											</a>
+										</h3>
+									</div>
+									<div>
+										<div class="tf-product-price">
+											<fmt:formatNumber value="${simProd.productPrice}" pattern="#,###" /> VNĐ
+										</div>
+										<div class="tf-product-actions">
+											<a href="${pageContext.request.contextPath}/single-product?productId=${simProd.productId}" class="tf-btn-detail">
+												Xem chi tiết
+											</a>
+											<a href="${pageContext.request.contextPath}/wishlist?action=add&productId=${simProd.productId}"
+											   onclick="return handleWishlistGlobal(event, this, ${simProd.productId});"
+											   class="tf-btn-wish" title="Thêm vào yêu thích" aria-label="Thêm vào yêu thích">
+												<i class="fa fa-heart-o"></i>
+											</a>
+										</div>
+									</div>
+								</article>
 							</div>
-						</div>
-					</c:forEach>
-				</div>
-			</div>
+						</c:forEach>
+					</div>
+				</section>
+			</c:if>
 		</div>
-	</c:if>
-	<!-- Similar Products Section End -->
+	</main>
 
 	<script>
 	function submitReviewAjax(e) {
@@ -337,19 +449,19 @@
 			if (alertEl) {
 				alertEl.className = 'alert alert-danger';
 				alertEl.style.display = 'block';
-				alertEl.innerHTML = '<i class="fa fa-exclamation-circle mr-1"></i> Vui lòng nhập nội dung đánh giá!';
+				alertEl.innerHTML = 'Vui lòng nhập nội dung đánh giá!';
 			}
 			return false;
 		}
 
 		if (btn) {
 			btn.disabled = true;
-			btn.innerHTML = '<i class="fa fa-spinner fa-spin mr-1"></i> Đang gửi...';
+			btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Đang gửi...';
 		}
 
-		var formData = 'actionType=addReview&productId=' + encodeURIComponent(productId) + 
-		               '&rating=' + encodeURIComponent(rating) + 
-		               '&comment=' + encodeURIComponent(comment) + 
+		var formData = 'actionType=addReview&productId=' + encodeURIComponent(productId) +
+		               '&rating=' + encodeURIComponent(rating) +
+		               '&comment=' + encodeURIComponent(comment) +
 		               '&ajax=true';
 
 		var xhr = new XMLHttpRequest();
@@ -361,7 +473,7 @@
 			if (xhr.readyState === 4) {
 				if (btn) {
 					btn.disabled = false;
-					btn.innerHTML = '<i class="fa fa-paper-plane mr-1"></i> Gửi đánh giá ngay';
+					btn.innerHTML = '<i class="fa fa-paper-plane"></i> Gửi đánh giá';
 				}
 				if (xhr.status === 200) {
 					try {
@@ -370,10 +482,8 @@
 							if (alertEl) {
 								alertEl.className = 'alert alert-success';
 								alertEl.style.display = 'block';
-								alertEl.innerHTML = '<i class="fa fa-check-circle mr-1"></i> Cảm ơn bạn! Đánh giá của bạn đã được đăng thành công.';
-								setTimeout(function() {
-									alertEl.style.display = 'none';
-								}, 5000);
+								alertEl.innerHTML = 'Cảm ơn bạn! Đánh giá đã được đăng thành công.';
+								setTimeout(function() { alertEl.style.display = 'none'; }, 4500);
 							}
 							if (commentEl) commentEl.value = '';
 
@@ -388,37 +498,34 @@
 							}
 
 							var li = document.createElement('li');
-							li.className = 'media mb-25 p-3 rounded';
-							li.style.cssText = 'background: #fff; border: 1px solid #ebebeb; box-shadow: 0 2px 6px rgba(0,0,0,0.03); animation: fadeIn 0.4s ease-in;';
+							li.className = 'media mb-3 p-3';
+							li.style.cssText = 'background: #fff; border: 1px solid #e5e7eb; border-radius: 12px;';
 
 							var userNode = document.createElement('div');
 							userNode.textContent = userName;
 							var commentNode = document.createElement('p');
 							commentNode.textContent = res.comment;
-							commentNode.style.cssText = 'color: #555; line-height: 1.6; margin: 0; font-size: 14px;';
+							commentNode.style.cssText = 'color: #374151; line-height: 1.55; margin: 0; font-size: 14px;';
 
-							li.innerHTML = 
-								'<div class="mr-3" style="width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #e91e63, #ff4081); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex-shrink: 0;">' +
+							li.innerHTML =
+								'<div class="mr-3" style="width: 44px; height: 44px; border-radius: 50%; background: #fff0f5; color: #e91e63; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; flex-shrink: 0;">' +
 									firstChar +
 								'</div>' +
 								'<div class="media-body">' +
 									'<div class="d-flex justify-content-between align-items-center mb-1">' +
-										'<h6 class="mt-0 mb-0" style="font-weight: 700; color: #222;">' + userNode.innerHTML + '</h6>' +
-										'<small class="text-muted"><i class="fa fa-calendar-o"></i> ' + (res.reviewDate || '') + '</small>' +
+										'<strong style="font-size: 14px; color: #111827;">' + userNode.innerHTML + '</strong>' +
+										'<small style="color: #6b7280;">' + (res.reviewDate || '') + '</small>' +
 									'</div>' +
-									'<div class="rating mb-2" style="color: #ffb400; font-size: 13px;">' +
-										stars +
-									'</div>' +
+									'<div class="mb-2" style="color: #ffb400; font-size: 13px;">' + stars + '</div>' +
 									commentNode.outerHTML +
 								'</div>';
 
 							var container = document.getElementById('review-items-container');
-							if (container) {
-								container.insertBefore(li, container.firstChild);
-							}
+							if (container) container.insertBefore(li, container.firstChild);
 
-							var countEls = document.querySelectorAll('.review-count-number');
-							countEls.forEach(function(el) { el.textContent = res.reviewCount; });
+							document.querySelectorAll('.review-count-number').forEach(function(el) {
+								el.textContent = res.reviewCount;
+							});
 
 							var avgVal = parseFloat(res.averageRating);
 							if (isNaN(avgVal)) avgVal = parseFloat(res.roundedRating) || 0;
@@ -429,13 +536,9 @@
 
 							var avgStars = '';
 							for (var s = 1; s <= 5; s++) {
-								if (avgVal >= s - 0.25) {
-									avgStars += '<i class="fa fa-star"></i> ';
-								} else if (avgVal >= s - 0.75) {
-									avgStars += '<i class="fa fa-star-half-o"></i> ';
-								} else {
-									avgStars += '<i class="fa fa-star-o"></i> ';
-								}
+								if (avgVal >= s - 0.25) avgStars += '<i class="fa fa-star"></i> ';
+								else if (avgVal >= s - 0.75) avgStars += '<i class="fa fa-star-half-o"></i> ';
+								else avgStars += '<i class="fa fa-star-o"></i> ';
 							}
 							var avgStarsEl = document.getElementById('rating-avg-stars');
 							if (avgStarsEl) avgStarsEl.innerHTML = avgStars;
@@ -446,34 +549,13 @@
 								topRatingSummary.innerHTML = '<strong style="color: #e91e63;">' + avgFormatted + '</strong>/5 (<span class="review-count-number">' + res.reviewCount + '</span> đánh giá)';
 							}
 
-							if (window.showAppToast) {
-								window.showAppToast('Gửi đánh giá thành công!', 'success');
-							}
-						} else {
-							if (alertEl) {
-								alertEl.className = 'alert alert-danger';
-								alertEl.style.display = 'block';
-								alertEl.innerHTML = '<i class="fa fa-exclamation-circle mr-1"></i> ' + (res.message || 'Có lỗi xảy ra, vui lòng thử lại!');
-							}
+							if (window.showAppToast) window.showAppToast('Gửi đánh giá thành công!', 'success');
 						}
-					} catch(e) {
-						console.error(e);
+					} catch(err) {
+						console.error(err);
 					}
 				} else if (xhr.status === 401) {
-					if (alertEl) {
-						alertEl.className = 'alert alert-warning';
-						alertEl.style.display = 'block';
-						alertEl.innerHTML = '<i class="fa fa-lock mr-1"></i> Vui lòng đăng nhập để gửi đánh giá!';
-					}
-					if (window.showAppToast) {
-						window.showAppToast('Vui lòng đăng nhập để gửi đánh giá!', 'warning');
-					}
-				} else {
-					if (alertEl) {
-						alertEl.className = 'alert alert-danger';
-						alertEl.style.display = 'block';
-						alertEl.innerHTML = '<i class="fa fa-exclamation-circle mr-1"></i> Có lỗi xảy ra khi gửi đánh giá. Vui lòng thử lại!';
-					}
+					if (window.showAppToast) window.showAppToast('Vui lòng đăng nhập để gửi đánh giá!', 'warning');
 				}
 			}
 		};
@@ -493,11 +575,11 @@
 
 		if (btn) {
 			btn.disabled = true;
-			btn.textContent = 'Đang thêm...';
+			btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i><span>Đang thêm...</span>';
 		}
 
-		var formData = 'actionType=addToCart&productId=' + encodeURIComponent(productId) + 
-		               '&quantity=' + encodeURIComponent(quantity) + 
+		var formData = 'actionType=addToCart&productId=' + encodeURIComponent(productId) +
+		               '&quantity=' + encodeURIComponent(quantity) +
 		               '&ajax=true';
 
 		var xhr = new XMLHttpRequest();
@@ -509,47 +591,27 @@
 			if (xhr.readyState === 4) {
 				if (btn) {
 					btn.disabled = false;
-					btn.textContent = 'Add to Cart';
+					btn.innerHTML = '<i class="fa fa-shopping-bag"></i><span>Thêm vào giỏ hàng</span>';
 				}
 				if (xhr.status === 200) {
 					try {
 						var res = JSON.parse(xhr.responseText);
 						if (res.success) {
-							if (window.showAppToast) {
-								window.showAppToast('Đã thêm ' + quantity + ' sản phẩm vào giỏ hàng!', 'success');
-							}
+							if (window.showAppToast) window.showAppToast('Đã thêm ' + quantity + ' sản phẩm vào giỏ hàng!', 'success');
 							if (typeof res.totalItems !== 'undefined' && window.updateHeaderCartBadge) {
 								window.updateHeaderCartBadge(res.totalItems);
-							} else {
-								var cartBadge = document.getElementById('header-cart-badge') || document.querySelector('.header-cart a span');
-								if (cartBadge) {
-									var currentCount = parseInt(cartBadge.textContent) || 0;
-									var nextCount = currentCount + parseInt(quantity);
-									cartBadge.textContent = nextCount;
-									cartBadge.style.display = nextCount > 0 ? 'inline-block' : 'none';
-								}
 							}
-						} else {
-							if (window.showAppToast) {
-								window.showAppToast(res.message || 'Không thể thêm vào giỏ hàng!', 'warning');
-							}
+						} else if (window.showAppToast) {
+							window.showAppToast(res.message || 'Không thể thêm vào giỏ hàng!', 'warning');
 						}
-					} catch(e) {
-						if (window.showAppToast) {
-							window.showAppToast('Đã thêm sản phẩm vào giỏ hàng!', 'success');
-						}
+					} catch(err) {
+						if (window.showAppToast) window.showAppToast('Đã thêm sản phẩm vào giỏ hàng!', 'success');
 					}
 				} else if (xhr.status === 401) {
-					if (window.showAppToast) {
-						window.showAppToast('Vui lòng đăng nhập để mua hàng!', 'warning');
-					}
-					setTimeout(function() {
-						window.location.href = '${pageContext.request.contextPath}/login';
-					}, 1500);
-				} else {
-					if (window.showAppToast) {
-						window.showAppToast('Lỗi kết nối máy chủ. Vui lòng thử lại!', 'error');
-					}
+					if (window.showAppToast) window.showAppToast('Vui lòng đăng nhập để mua hàng!', 'warning');
+					setTimeout(function() { window.location.href = '${pageContext.request.contextPath}/login'; }, 1400);
+				} else if (window.showAppToast) {
+					window.showAppToast('Lỗi kết nối máy chủ. Vui lòng thử lại!', 'error');
 				}
 			}
 		};

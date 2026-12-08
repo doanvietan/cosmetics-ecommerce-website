@@ -27,6 +27,10 @@
                    class="btn btn-sm ${selectedStatus eq 'processing' ? 'btn-warning text-dark' : 'btn-outline-warning text-dark'} rounded-pill px-3">
                     <i class="fa fa-clock me-1"></i> Chờ xử lý
                 </a>
+                <a href="${pageContext.request.contextPath}/admin-order?status=pending_payment" 
+                   class="btn btn-sm ${selectedStatus eq 'pending_payment' ? 'btn-info text-white' : 'btn-outline-info'} rounded-pill px-3">
+                    <i class="fa fa-qrcode me-1"></i> Chờ TT QR
+                </a>
                 <a href="${pageContext.request.contextPath}/admin-order?status=completed" 
                    class="btn btn-sm ${selectedStatus eq 'completed' ? 'btn-success' : 'btn-outline-success'} rounded-pill px-3">
                     <i class="fa fa-circle-check me-1"></i> Hoàn thành
@@ -83,7 +87,7 @@
 
                                 <div class="d-flex align-items-center flex-wrap gap-3">
                                     <span class="text-muted small">
-                                        <i class="fa fa-calendar-alt me-1"></i> ${order.orderDate}
+                                        <i class="fa fa-calendar-alt me-1"></i> <fmt:formatDate value="${order.orderDate}" pattern="dd/MM/yyyy HH:mm" />
                                     </span>
 
                                     <span class="badge bg-light text-dark border px-2 py-1">
@@ -104,6 +108,11 @@
                                         <c:when test="${order.status eq 'canceled'}">
                                             <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2 rounded-pill">
                                                 <i class="fa fa-ban me-1"></i> Đã hủy
+                                            </span>
+                                        </c:when>
+                                        <c:when test="${order.status eq 'pending_payment'}">
+                                            <span class="badge bg-info-subtle text-info border border-info-subtle px-3 py-2 rounded-pill">
+                                                <i class="fa fa-qrcode me-1"></i> Chờ thanh toán QR
                                             </span>
                                         </c:when>
                                         <c:otherwise>

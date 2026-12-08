@@ -7,53 +7,84 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${param.title != null ? param.title : 'TheFace Admin'}</title>
 
-    <!-- FontAwesome 6 / 5 -->
+    <!-- FontAwesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
 
-    <!-- Bootstrap 5 & Admin Style -->
+    <!-- Bootstrap 5 & Admin Base -->
     <link href="${pageContext.request.contextPath}/template/admin/css/styles.css" rel="stylesheet" />
 
-    <!-- Google Fonts: Inter / Roboto -->
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
+        :root {
+            --ad-bg: #f8f9fb;
+            --ad-surface: #ffffff;
+            --ad-ink: #111827;
+            --ad-ink-2: #374151;
+            --ad-muted: #6b7280;
+            --ad-border: #e5e7eb;
+            --ad-primary: #e91e63;
+            --ad-primary-hover: #d81b60;
+            --ad-ring: rgba(233, 30, 99, 0.2);
+            --ad-sidebar: #111827;
+            --ad-sidebar-dark: #0b0f19;
+        }
+
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #f4f6f9;
-            color: #333;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--ad-bg);
+            color: var(--ad-ink);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+            outline: 3px solid var(--ad-ring);
+            outline-offset: 2px;
+        }
+
+        #wrapper {
+            min-height: 100vh;
         }
 
         #sidebar-wrapper {
-            width: 260px;
+            width: 256px;
             min-height: 100vh;
-            background: #1e1e2d;
-            color: #a2a3b7;
-            transition: all 0.3s ease;
+            background: var(--ad-sidebar);
+            color: #cbd5e1;
+            transition: margin-left 0.25s ease;
+            flex-shrink: 0;
+        }
+
+        #wrapper.is-collapsed #sidebar-wrapper {
+            margin-left: -256px;
         }
 
         .sidebar-brand {
-            padding: 24px 20px;
+            padding: 20px 20px;
             display: flex;
             align-items: center;
             gap: 12px;
-            background: #1b1b28;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            background: var(--ad-sidebar-dark);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         }
 
         .sidebar-brand h4 {
             font-weight: 800;
             margin: 0;
             font-size: 19px;
-            color: #fff;
-            letter-spacing: 0.5px;
+            color: #ffffff;
+            letter-spacing: 0.3px;
         }
 
         .sidebar-brand span {
-            color: #e91e63;
+            color: var(--ad-primary);
         }
 
         .sidebar-menu {
-            padding: 15px 10px;
+            padding: 14px 12px;
         }
 
         .sidebar-label {
@@ -61,69 +92,71 @@
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.8px;
-            color: #565674;
-            padding: 12px 14px 6px;
+            color: #94a3b8;
+            padding: 14px 12px 6px;
         }
 
         .sidebar-link {
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 12px 16px;
-            color: #a2a3b7;
+            padding: 11px 14px;
+            color: #cbd5e1;
             text-decoration: none;
-            border-radius: 8px;
+            border-radius: 10px;
             font-size: 14px;
             font-weight: 500;
             margin-bottom: 4px;
-            transition: all 0.2s ease;
+            transition: background 0.18s ease, color 0.18s ease;
         }
 
         .sidebar-link i {
-            font-size: 17px;
-            width: 22px;
+            font-size: 16px;
+            width: 20px;
             text-align: center;
-            color: #636674;
-            transition: color 0.2s ease;
+            color: #94a3b8;
+            transition: color 0.18s ease;
         }
 
         .sidebar-link:hover {
-            color: #fff;
-            background: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.08);
         }
 
         .sidebar-link:hover i {
-            color: #e91e63;
+            color: #f472b6;
         }
 
         .sidebar-link.active {
-            color: #fff;
-            background: linear-gradient(135deg, #e91e63, #ff4081);
-            font-weight: 600;
-            box-shadow: 0 4px 12px rgba(233, 30, 99, 0.35);
+            color: #ffffff;
+            background: var(--ad-primary);
+            font-weight: 700;
+            box-shadow: 0 4px 14px rgba(233, 30, 99, 0.35);
         }
 
         .sidebar-link.active i {
-            color: #fff;
+            color: #ffffff;
         }
 
-        /* Main Content */
         #page-content-wrapper {
             flex: 1;
+            min-width: 0;
             display: flex;
             flex-direction: column;
             min-height: 100vh;
-            background: #f8f9fa;
+            background: var(--ad-bg);
         }
 
         .admin-navbar {
-            background: #fff;
-            padding: 14px 28px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
-            border-bottom: 1px solid #ebebeb;
+            background: var(--ad-surface);
+            padding: 13px 28px;
+            border-bottom: 1px solid var(--ad-border);
             display: flex;
             align-items: center;
             justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
         }
 
         .admin-page-content {
@@ -131,60 +164,57 @@
             flex: 1;
         }
 
-        /* Stat cards */
         .stat-card {
-            background: #fff;
-            border-radius: 14px;
+            background: var(--ad-surface);
+            border-radius: 16px;
             padding: 22px;
-            border: 1px solid #eaeaea;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
-            transition: transform 0.2s, box-shadow 0.2s;
-            position: relative;
-            overflow: hidden;
+            border: 1px solid var(--ad-border);
+            box-shadow: 0 4px 18px rgba(17, 24, 39, 0.035);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            height: 100%;
         }
 
         .stat-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(17, 24, 39, 0.07);
         }
 
         .stat-card .stat-icon {
-            width: 50px;
-            height: 50px;
+            width: 48px;
+            height: 48px;
             border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 22px;
+            font-size: 20px;
         }
 
-        /* Modern Table */
         .admin-card {
-            background: #fff;
-            border-radius: 14px;
-            border: 1px solid #eaeaea;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+            background: var(--ad-surface);
+            border-radius: 16px;
+            border: 1px solid var(--ad-border);
+            box-shadow: 0 4px 18px rgba(17, 24, 39, 0.035);
             overflow: hidden;
-            margin-bottom: 25px;
+            margin-bottom: 24px;
         }
 
         .admin-card-header {
             padding: 18px 24px;
-            border-bottom: 1px solid #f0f0f0;
+            border-bottom: 1px solid #f0f2f5;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            background: #fff;
+            background: var(--ad-surface);
         }
 
         .admin-table th {
-            font-size: 12.5px;
+            font-size: 12px;
             text-transform: uppercase;
             letter-spacing: 0.5px;
             font-weight: 700;
-            color: #6c757d;
-            background: #fbfbfb;
-            border-bottom: 1px solid #eee;
+            color: var(--ad-muted);
+            background: #f9fafb;
+            border-bottom: 1px solid var(--ad-border);
             padding: 14px 18px;
             vertical-align: middle;
         }
@@ -192,8 +222,8 @@
         .admin-table td {
             padding: 14px 18px;
             vertical-align: middle;
-            color: #444;
-            border-bottom: 1px solid #f2f2f2;
+            color: var(--ad-ink-2);
+            border-bottom: 1px solid #f3f4f6;
             font-size: 14px;
         }
 
@@ -201,102 +231,121 @@
             background-color: #fafbfc;
         }
 
-        /* Custom Badges */
-        .badge-status {
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 700;
-            display: inline-block;
+        .form-control, .form-select {
+            border-radius: 10px;
+            border-color: #d1d5db;
+            min-height: 42px;
+            font-size: 14px;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--ad-primary);
+            box-shadow: 0 0 0 3px var(--ad-ring);
+        }
+
+        @media (max-width: 991px) {
+            .admin-page-content {
+                padding: 18px 16px;
+            }
+            .admin-navbar {
+                padding: 12px 16px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+            }
         }
     </style>
 </head>
 <body>
     <div class="d-flex" id="wrapper">
         <!-- Sidebar -->
-        <div id="sidebar-wrapper">
+        <aside id="sidebar-wrapper" aria-label="Menu quản trị">
             <div class="sidebar-brand">
-                <div style="width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #e91e63, #ff4081); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px;">
-                    <i class="fa fa-sparkles"></i>
+                <div style="width: 38px; height: 38px; border-radius: 10px; background: var(--ad-primary); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 17px;">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
                 </div>
                 <div>
                     <h4>TheFace<span>.</span></h4>
-                    <small style="color: #6c757d; font-size: 11px; text-transform: uppercase; font-weight: 700;">Quản trị hệ thống</small>
+                    <small style="color: #94a3b8; font-size: 11px; text-transform: uppercase; font-weight: 700;">Quản trị hệ thống</small>
                 </div>
             </div>
 
             <div class="sidebar-menu">
-                <div class="sidebar-label">Tổng Quan</div>
-                <c:set var="uri" value="${requestScope['javax.servlet.forward.request_uri']}" />
+                <c:set var="uri" value="${requestScope['jakarta.servlet.forward.request_uri'] != null ? requestScope['jakarta.servlet.forward.request_uri'] : pageContext.request.requestURI}" />
 
-                <a href="${pageContext.request.contextPath}/admin-dashboard" class="sidebar-link ${uri.endsWith('admin-dashboard') || uri.endsWith('/admin') ? 'active' : ''}">
+                <div class="sidebar-label">Tổng Quan</div>
+                <a href="${pageContext.request.contextPath}/admin-dashboard" class="sidebar-link ${fn:contains(uri, 'dashboard') || fn:endsWith(uri, '/admin') ? 'active' : ''}">
                     <i class="fa-solid fa-chart-pie"></i>
                     <span>Bảng Điều Khiển</span>
                 </a>
 
-                <div class="sidebar-label mt-3">Quản Lý Bán Hàng</div>
-                <a href="${pageContext.request.contextPath}/admin-product" class="sidebar-link ${uri.contains('product') ? 'active' : ''}">
+                <div class="sidebar-label mt-2">Quản Lý Bán Hàng</div>
+                <a href="${pageContext.request.contextPath}/admin-product" class="sidebar-link ${fn:contains(uri, 'product') ? 'active' : ''}">
                     <i class="fa-solid fa-boxes-stacked"></i>
                     <span>Sản Phẩm</span>
                 </a>
-                <a href="${pageContext.request.contextPath}/admin-category" class="sidebar-link ${uri.contains('category') ? 'active' : ''}">
+                <a href="${pageContext.request.contextPath}/admin-category" class="sidebar-link ${fn:contains(uri, 'category') ? 'active' : ''}">
                     <i class="fa-solid fa-tags"></i>
                     <span>Danh Mục</span>
                 </a>
-                <a href="${pageContext.request.contextPath}/admin-order" class="sidebar-link ${uri.contains('order') ? 'active' : ''}">
+                <a href="${pageContext.request.contextPath}/admin-order" class="sidebar-link ${fn:contains(uri, 'order') ? 'active' : ''}">
                     <i class="fa-solid fa-receipt"></i>
                     <span>Đơn Hàng</span>
                 </a>
 
-                <div class="sidebar-label mt-3">Hệ Thống</div>
-                <a href="${pageContext.request.contextPath}/admin-user" class="sidebar-link ${uri.contains('user') ? 'active' : ''}">
+                <div class="sidebar-label mt-2">Hệ Thống</div>
+                <a href="${pageContext.request.contextPath}/admin-user" class="sidebar-link ${fn:contains(uri, 'user') ? 'active' : ''}">
                     <i class="fa-solid fa-users"></i>
                     <span>Người Dùng</span>
                 </a>
 
-                <div class="sidebar-label mt-3">Liên Kết Ngoài</div>
+                <div class="sidebar-label mt-2">Tiện Ích</div>
                 <a href="${pageContext.request.contextPath}/home" target="_blank" class="sidebar-link">
                     <i class="fa-solid fa-store"></i>
                     <span>Xem Website Shop</span>
                 </a>
-                <a href="${pageContext.request.contextPath}/login?action=logout" class="sidebar-link text-danger">
-                    <i class="fa-solid fa-arrow-right-from-bracket text-danger"></i>
+                <a href="${pageContext.request.contextPath}/login?action=logout" class="sidebar-link" style="color: #fda4af;">
+                    <i class="fa-solid fa-arrow-right-from-bracket" style="color: #fb7185;"></i>
                     <span>Đăng Xuất</span>
                 </a>
             </div>
-        </div>
+        </aside>
 
         <!-- Page content wrapper -->
         <div id="page-content-wrapper">
             <!-- Top navbar -->
             <nav class="admin-navbar">
                 <div class="d-flex align-items-center gap-3">
-                    <button class="btn btn-light btn-sm border" id="sidebarToggle" title="Thu gọn / Mở rộng menu">
+                    <button class="btn btn-light btn-sm border" id="sidebarToggle" type="button" title="Thu gọn / Mở rộng menu" aria-label="Đóng mở thanh bên">
                         <i class="fa-solid fa-bars"></i>
                     </button>
-                    <span class="fw-bold text-secondary" style="font-size: 15px;">
-                        <i class="fa-solid fa-shield-halved text-primary me-1"></i> Trang Quản Trị TheFace Cosmetics
+                    <span class="fw-bold" style="font-size: 15px; color: var(--ad-ink);">
+                        Quản Trị TheFace Cosmetics
                     </span>
                 </div>
 
                 <div class="d-flex align-items-center gap-3">
-                    <a href="${pageContext.request.contextPath}/home" class="btn btn-outline-secondary btn-sm" target="_blank">
-                        <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> Xem Shop
+                    <a href="${pageContext.request.contextPath}/home" class="btn btn-outline-secondary btn-sm rounded-pill px-3" target="_blank">
+                        <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> Mở cửa hàng
                     </a>
                     <div class="dropdown">
                         <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle text-dark" id="userMenuDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                            <div style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #e91e63, #ff4081); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px;" class="me-2">
-                                ${(not empty sessionScope.userName) ? sessionScope.userName.substring(0, 1).toUpperCase() : 'A'}
+                            <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--ad-primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px;" class="me-2">
+                                ${(not empty sessionScope.userName) ? fn:toUpperCase(fn:substring(sessionScope.userName, 0, 1)) : 'A'}
                             </div>
                             <div class="d-none d-md-block text-start">
-                                <div class="fw-bold" style="font-size: 13.5px; line-height: 1.2;">${sessionScope.userName != null ? sessionScope.userName : 'Admin'}</div>
+                                <div class="fw-bold" style="font-size: 13.5px; line-height: 1.2;"><c:out value="${sessionScope.userName != null ? sessionScope.userName : 'Admin'}" /></div>
                                 <small class="text-muted" style="font-size: 11px;">Quản trị viên</small>
                             </div>
                         </a>
-                        <ul class="dropdown-menu dropdown-menu-end shadow border-0" aria-labelledby="userMenuDropdown" style="border-radius: 10px;">
-                            <li><a class="dropdown-item py-2" href="${pageContext.request.contextPath}/home"><i class="fa fa-home me-2 text-muted"></i> Trang chủ Khách</a></li>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border" aria-labelledby="userMenuDropdown" style="border-radius: 12px;">
+                            <li><a class="dropdown-item py-2" href="${pageContext.request.contextPath}/home"><i class="fa fa-home me-2 text-muted"></i> Trang chủ khách hàng</a></li>
                             <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item py-2 text-danger" href="${pageContext.request.contextPath}/login?action=logout"><i class="fa fa-sign-out me-2"></i> Đăng xuất</a></li>
+                            <li><a class="dropdown-item py-2 text-danger fw-semibold" href="${pageContext.request.contextPath}/login?action=logout"><i class="fa fa-sign-out me-2"></i> Đăng xuất</a></li>
                         </ul>
                     </div>
                 </div>
