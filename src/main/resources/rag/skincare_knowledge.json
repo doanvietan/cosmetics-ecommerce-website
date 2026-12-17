@@ -1,0 +1,74 @@
+[
+  {
+    "id": "kb_routine_layering",
+    "title": "Quy trình thứ tự các bước dưỡng da chuẩn khoa học (Sáng & Tối)",
+    "tags": "routine, chu trình dưỡng da, thứ tự skincare, sáng, tối, layering",
+    "content": "Nguyên tắc thoa mỹ phẩm chuẩn da liễu là từ lỏng đến đặc, từ gốc nước đến gốc dầu, và từ độ pH thấp đến pH cao. Buổi sáng: (1) Sữa rửa mặt dịu nhẹ -> (2) Toner/Nước hoa hồng cân bằng ẩm -> (3) Serum đặc trị hoặc chống oxy hóa (Vitamin C, Niacinamide, HA) -> (4) Kem dưỡng ẩm mỏng nhẹ -> (5) Kem chống nắng SPF 50+ PA++++ (bắt buộc). Buổi tối: (1) Nước/Dầu tẩy trang (kể cả khi chỉ dùng kem chống nắng) -> (2) Sữa rửa mặt (Double Cleansing) -> (3) Tẩy tế bào chết hóa học AHA/BHA (2-3 lần/tuần) hoặc Toner -> (4) Serum phục hồi/đặc trị (B5, HA, Retinol, Peptide) -> (5) Kem dưỡng khóa ẩm hoặc mặt nạ ngủ."
+  },
+  {
+    "id": "kb_active_pairing",
+    "title": "Quy tắc kết hợp hoạt chất (kết hợp tốt & kỵ nhau cần tránh)",
+    "tags": "kết hợp hoạt chất, retinol, bha, aha, vitamin c, niacinamide, b5, hyaluronic acid, kích ứng",
+    "content": "Các cặp hoạt chất KẾT HỢP TỐT: (1) Vitamin C + Kem chống nắng vào buổi sáng giúp tăng gấp đôi khả năng bảo vệ da khỏi tia UV và mờ thâm; (2) Retinol + Hyaluronic Acid / Vitamin B5 (Panthenol) / Ceramide giúp giảm bong tróc, kích ứng khi mới dùng Retinol; (3) BHA (Salicylic Acid) + Niacinamide giúp thông thoáng lỗ chân lông, kiểm soát bã nhờn và phục hồi màng ẩm; (4) Niacinamide + Alpha Arbutin / Tranexamic Acid hỗ trợ làm sáng đều màu da an toàn. Các cặp CẦN TRÁNH DÙNG CÙNG MỘT BUỔI cho da chưa quen: (1) Retinol + AHA/BHA nồng độ cao trong cùng buổi tối dễ gây quá tải, đỏ rát và vỡ hàng rào bảo vệ da (nên dùng xen kẽ cách ngày); (2) AHA/BHA + Vitamin C dạng L-Ascorbic Acid nồng độ cao cùng lúc dễ gây châm chích mạnh trên da nhạy cảm (nên tách Vitamin C buổi sáng, AHA/BHA buổi tối)."
+  },
+  {
+    "id": "kb_oily_acne_skin",
+    "title": "Phác đồ chăm sóc Da dầu, Mụn và Lỗ chân lông to",
+    "tags": "da dầu, da_dau, mụn, mun, lỗ chân lông, lo_chan_long, nhờn, kiềm dầu, bha, tràm trà, kẽm pca",
+    "content": "Da dầu mụn cần làm sạch sâu nhưng không làm mất màng ẩm tự nhiên (tránh rửa mặt quá 2 lần/ngày bằng chất tẩy quá mạnh vì da thiếu ẩm sẽ tiết dầu bù nhiều hơn). Hoạt chất ưu tiên: Salicylic Acid (BHA 0.5%-2%) tan trong dầu giúp làm sạch sâu cổ nang lông; Zinc PCA và Niacinamide (4%-10%) điều tiết bã nhờn, thu nhỏ lỗ chân lông; Tràm trà (Tea Tree) và Rau má (Centella/Madecassoside) kháng viêm, làm dịu nốt mụn sưng. Nên chọn kết cấu dạng Gel, Lotion lỏng, Fluid hoặc Water-cream thấm nhanh, nhãn Oil-free và Non-comedogenic (không gây bít tắc). Kem chống nắng cho da dầu mụn nên chọn dòng Dry-touch hoặc Gel-cream kiềm dầu."
+  },
+  {
+    "id": "kb_dry_dehydrated_skin",
+    "title": "Phác đồ chăm sóc Da khô, Bong tróc và Thiếu ẩm",
+    "tags": "da khô, da_kho, bong tróc, kho_bong_troc, căng tức, cấp ẩm, khóa ẩm, ha, ceramide, glycerin",
+    "content": "Da khô thiếu cả nước lẫn lipid tự nhiên trên bề mặt nên dễ bong vảy, căng rát sau khi rửa mặt và sớm xuất hiện nếp nhăn li ti. Nên dùng sữa rửa mặt không xà phòng (amino acid / cocoyl glycinate, pH 5.5), tuyệt đối tránh cồn khô và Sulfate mạnh. Kết hợp đủ 3 nhóm dưỡng ẩm: (1) Chất hút ẩm (Humectants: Hyaluronic Acid đa phân tử, Glycerin, Panthenol B5) thoa trên nền da còn hơi ẩm; (2) Chất làm mềm & phục hồi lipid (Emollients: Ceramide, Squalane, Dầu thực vật lành tính như Olive, Hoa trà, Hạt nho); (3) Kem dưỡng kết cấu Cream hoặc Balm khóa ẩm vào buổi tối."
+  },
+  {
+    "id": "kb_sensitive_barrier_repair",
+    "title": "Phác đồ phục hồi Da nhạy cảm, Kích ứng và Hỏng hàng rào bảo vệ da",
+    "tags": "da nhạy cảm, da_nhay_cam, kích ứng, đỏ rát, mỏng yếu, phục hồi, b5, panthenol, rau má, ceramide",
+    "content": "Khi da đang nhạy cảm, mỏng đỏ, châm chích hoặc vừa treatment quá tay, cần TẠM NGƯNG toàn bộ hoạt chất mạnh (AHA, BHA, Retinol, Vitamin C nồng độ cao, tẩy da chết vật lý hạt to) trong 2-4 tuần. Tối giản chu trình còn 3 bước: Làm sạch siêu dịu nhẹ -> Phục hồi màng da -> Chống nắng lành tính. Thành phần vàng để phục hồi: Panthenol (Vitamin B5), Madecassoside / Chiết xuất rau má (Centella Asiatica), Ceramide NP/AP/EOP, Allantoin, Beta-Glucan và Nước khoáng. Tránh tuyệt đối sản phẩm chứa Cồn khô (Alcohol Denat), Hương liệu nhân tạo (Fragrance/Parfum), Tinh dầu nồng độ cao và Paraben."
+  },
+  {
+    "id": "kb_pigmentation_brightening",
+    "title": "Phác đồ mờ Thâm mụn, Nám và Làm đều màu da",
+    "tags": "thâm nám, tham_nam, không đều màu, khong_deu_mau, dưỡng trắng, sáng da, mờ thâm, vitamin c, niacinamide, arbutin",
+    "content": "Để mờ thâm sau mụn (PIH/PIE) và cải thiện sạm nám, không đều màu: (1) Chống nắng phổ rộng SPF 50+ mỗi sáng là bước quyết định 70% hiệu quả vì tia UVA/UVB kích thích sản sinh melanin làm vết thâm đậm lại; (2) Buổi sáng kết hợp Serum Vitamin C, Niacinamide hoặc Glutathione để chống oxy hóa và làm sáng; (3) Buổi tối có thể bổ sung AHA (Glycolic/Lactic Acid) 1-2 lần/tuần để lấy đi lớp sừng sạm màu bề mặt, kết hợp Arbutin, Tranexamic Acid hoặc Niacinamide. Cần kiên trì tối thiểu 4-8 tuần theo chu kỳ thay mới tế bào da."
+  },
+  {
+    "id": "kb_anti_aging",
+    "title": "Phác đồ Chống lão hóa, Giảm nếp nhăn và Tăng độ đàn hồi theo độ tuổi",
+    "tags": "lão hóa, lao_hoa, nếp nhăn, chảy xệ, đàn hồi, retinol, peptide, collagen, độ tuổi",
+    "content": "Chiến lược chống lão hóa theo độ tuổi: (1) Dưới 22 tuổi: Tập trung làm sạch đúng cách, cấp ẩm đủ và chống nắng hằng ngày (chống nắng sớm ngăn ngừa tới 80% lão hóa ngoại sinh); (2) Từ 23-29 tuổi: Bổ sung chất chống oxy hóa buổi sáng (Vitamin C, Niacinamide, Trà xanh, Vitamin E) và dưỡng ẩm vùng mắt/môi; (3) Từ 25-35+ tuổi: Bắt đầu làm quen Retinol nồng độ thấp (0.1%-0.3%, 2 buổi tối/tuần rồi tăng dần), Peptide, Collagen thủy phân và Ceramide để kích thích tăng sinh collagen, làm đầy rãnh nhăn và giữ da săn chắc."
+  },
+  {
+    "id": "kb_combination_skin",
+    "title": "Cách chăm sóc Da hỗn hợp (Vùng chữ T đổ dầu, hai má khô hoặc thường)",
+    "tags": "da hỗn hợp, da_hon_hop, vùng chữ T, cân bằng dầu nước",
+    "content": "Da hỗn hợp (đổ nhiều dầu ở trán, mũi, cằm nhưng khô hoặc bình thường ở hai bên má) cần chiến lược chăm sóc phân vùng (Multi-care): Dùng sữa rửa mặt tạo bọt dịu nhẹ pH 5.5-6.0 và Toner/Serum cấp nước mỏng nhẹ (HA, Niacinamide, B5) cho toàn mặt. Chỉ chấm BHA hoặc đất sét làm sạch lỗ chân lông tập trung ở vùng chữ T (mũi, cằm, trán) 2-3 lần/tuần; trong khi hai bên má khô thoa thêm một lớp kem dưỡng ẩm dày hơn một chút để cân bằng dầu - nước toàn khuôn mặt."
+  },
+  {
+    "id": "kb_sunscreen_guide",
+    "title": "Hướng dẫn chọn và thoa Kem chống nắng đúng chuẩn",
+    "tags": "kem chống nắng, sunscreen, spf, pa, thoa lại, vật lý, hóa học, tẩy trang",
+    "content": "Cách chọn kem chống nắng theo loại da: Da dầu mụn nên chọn kem chống nắng hóa học hoặc lai (Hybrid) dạng Gel/Fluid/Dry-touch ráo mặt, kiềm dầu; Da nhạy cảm hoặc da trẻ nên ưu tiên kem chống nắng vật lý (chứa Zinc Oxide, Titanium Dioxide) hoặc dòng dược mỹ phẩm không cồn/không hương liệu; Da khô chọn kem chống nắng có bổ sung HA, Glycerin tạo lớp finish ẩm mịn. Lượng thoa đủ cho toàn mặt là khoảng 2 đốt ngón tay (1-1.2g), thoa trước khi ra nắng 15-20 phút và thoa lại sau mỗi 2-3 giờ nếu hoạt động ngoài trời. Cuối ngày bắt buộc dùng tẩy trang để tránh bít tắc sinh mụn ẩn."
+  },
+  {
+    "id": "kb_allergies_ingredients",
+    "title": "Phân biệt Cồn khô vs Cồn béo và các thành phần dễ gây dị ứng trong mỹ phẩm",
+    "tags": "dị ứng, cồn khô, cồn béo, hương liệu, paraben, sulfate, dầu khoáng, thành phần",
+    "content": "Khi đọc bảng thành phần INCI cho da nhạy cảm hoặc có tiền sử dị ứng: (1) CỒN KHÔ (cần tránh nếu dị ứng cồn hoặc da khô/nhạy cảm): ghi là Alcohol, Alcohol Denat, Ethanol, SD Alcohol, Isopropyl Alcohol. Ngược lại, CỒN BÉO như Cetyl Alcohol, Cetearyl Alcohol, Stearyl Alcohol, Behenyl Alcohol là chất làm mềm dưỡng ẩm RẤT AN TOÀN, không gây khô hay kích ứng da. (2) HƯƠNG LIỆU: ghi là Fragrance, Parfum, Aroma hoặc tinh dầu dễ kích ứng (Limonene, Linalool). (3) SULFATE tẩy rửa mạnh: Sodium Lauryl Sulfate (SLS), Sodium Laureth Sulfate (SLES) dễ gây khô căng cho da khô/nhạy cảm (nên thay bằng Cocamidopropyl Betaine, Sodium Cocoyl Glycinate). (4) DẦU KHOÁNG: Mineral Oil, Paraffinum Liquidum, Petrolatum có thể gây bí da ở một số nền da dầu dễ bít tắc."
+  },
+  {
+    "id": "kb_makeup_lipcare",
+    "title": "Lưu ý trang điểm lành tính cho da mụn và chăm sóc môi khô thâm",
+    "tags": "trang điểm, son môi, lipstick, cushion, kẻ mày, dưỡng môi, tẩy trang",
+    "content": "Khi trang điểm trên nền da dầu hoặc dễ nổi mụn: Luôn dưỡng ẩm mỏng và thoa kem chống nắng trước lớp nền; ưu tiên sản phẩm trang điểm mỏng nhẹ, lâu trôi và bắt buộc tẩy trang kỹ (Double Cleansing với nước/dầu tẩy trang + sữa rửa mặt) ngay khi về nhà để không sinh mụn ẩn. Đối với đôi môi khô, bong vảy hoặc có rãnh môi: Thoa một lớp son dưỡng giàu dầu thực vật (dầu Olive, dầu Hoa trà, Vitamin E, Lanolin, Sáp ong) trước khi đánh son lì/son bùn 5-10 phút rồi bặm nhẹ khăn giấy, và ủ dưỡng môi mỗi tối trước khi ngủ."
+  },
+  {
+    "id": "kb_purging_vs_breakout",
+    "title": "Phân biệt Đẩy mụn (Purging) và Kích ứng/Dị ứng nổi mụn (Breakout)",
+    "tags": "đẩy mụn, purging, breakout, dị ứng mỹ phẩm, nổi mụn, ngứa rát",
+    "content": "ĐẨY MỤN (Purging) chỉ xảy ra khi mới dùng các hoạt chất tăng tốc thay mới tế bào như BHA, AHA, Retinol: mụn trồi lên ở đúng những vùng trước đó đã có sẵn mụn ẩn/sần dưới da, cồi mụn gom khô nhanh và giảm hẳn sau 2-6 tuần. Ngược lại, KÍCH ỨNG / DỊ ỨNG (Breakout/Irritation) xảy ra ngay cả với sữa rửa mặt, kem dưỡng, kem chống nắng không chứa hoạt chất đẩy mụn: da nổi mụn li ti đỏ ngứa ở cả vùng da vốn nhẵn mịn, kèm cảm giác nóng rát, ngứa hoặc mẩn đỏ kéo dài -> cần ngưng ngay sản phẩm nghi ngờ và chuyển sang sản phẩm phục hồi tối giản chứa B5, Rau má, Ceramide."
+  }
+]

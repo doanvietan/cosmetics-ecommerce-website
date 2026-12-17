@@ -1,123 +1,180 @@
 package com.javaweb.service.ai;
-import org.springframework.stereotype.Component;
 
+import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
+import com.javaweb.dto.RagContext;
+import com.javaweb.dto.RagContext.RetrievedKnowledge;
+import com.javaweb.dto.RagContext.RetrievedProduct;
 import com.javaweb.model.ProductAttributeModel;
 import com.javaweb.model.ProductModel;
 import com.javaweb.model.SkinProfileModel;
 
 /**
- * Xây dựng các lời nhắc (prompts) chuẩn bị gửi tới Gemini AI
+ * Xây dựng lời nhắc hệ thống (System Prompt) từ ngữ cảnh truy xuất Hybrid RAG cho Gemini AI
  */
 @Component
 public class PromptBuilder {
 
     /**
-     * Tạo System Prompt cho trợ lý AI tư vấn mỹ phẩm TheFace Shop
-     *
-     * @param skinProfile Thông tin hồ sơ da của người dùng (có thể null nếu chưa có)
-     * @param products    Danh mục sản phẩm của cửa hàng
-     * @param attributes  Danh mục thuộc tính chi tiết của sản phẩm
-     * @return Chuỗi system prompt hoàn chỉnh
+     * Tạo System Prompt chuẩn RAG: chỉ nạp Top-K tri thức da liễu + Top-K sản phẩm an toàn sát câu hỏi nhất
+     * kèm đầy đủ bảng thành phần INCI, cách sử dụng và đánh giá thực tế từ khách hàng
      */
-    public String buildChatbotSystemPrompt(SkinProfileModel skinProfile,
-                                           List<ProductModel> products,
-                                           List<ProductAttributeModel> attributes) {
+    public String buildRagSystemPrompt(SkinProfileModel skinProfile, RagContext ragContext) {
         StringBuilder sb = new StringBuilder();
 
         sb.append("Bạn là chuyên gia tư vấn mỹ phẩm và chăm sóc da AI của TheFace Cosmetics.\n");
-        sb.append("Nhiệm vụ của bạn là lắng nghe, thấu hiểu nhu cầu của khách hàng và tư vấn chu trình chăm sóc da cũng như các sản phẩm làm đẹp phù hợp nhất.\n\n");
+        sb.append("Hệ thống Hybrid RAG đã truy xuất sẵn Tri thức da liễu chuyên môn và Top sản phẩm an toàn, phù hợp nhất với câu hỏi của khách hàng bên dưới.\n\n");
 
-        sb.append("=== NGUYÊN TẮC TƯ VẤN ===\n");
-        sb.append("1. Giọng điệu: Thân thiện, lịch sự, ân cần, am hiểu chuyên môn da liễu và mỹ phẩm.\n");
-        sb.append("2. Khoa học & Cá nhân hóa: Luôn dựa vào loại da, tình trạng da, độ tuổi và ngân sách của khách hàng để đưa ra lời khuyên.\n");
-        sb.append("3. An toàn là trên hết: TUYỆT ĐỐI KHÔNG giới thiệu sản phẩm có chứa thành phần mà khách hàng bị dị ứng (nếu có thông tin dị ứng).\n");
-        sb.append("4. Danh mục sản phẩm: CHỈ gợi ý các sản phẩm có trong danh mục cửa hàng được cung cấp bên dưới. Sử dụng chính xác `product_id` từ danh mục.\n");
-        sb.append("5. Nếu không tìm thấy sản phẩm hoàn toàn trùng khớp, hãy giải thích nhẹ nhàng và gợi ý sản phẩm phù hợp nhất có sẵn trong cửa hàng.\n");
-        sb.append("6. ĐỊNH DẠNG ĐẦU RA BẮT BUỘC: Bạn CHỈ ĐƯỢC trả về một chuỗi JSON thuần túy (không bọc trong thẻ ```json ... ```, không có văn bản dẫn nhập bên ngoài). Cấu trúc JSON:\n");
+        sb.append("=== NGUYÊN TẮC TƯ VẤN BẮT BUỘC ===\n");
+        sb.append("1. Giọng điệu: Thân thiện, lịch sự, ân cần, giải thích ngắn gọn có cơ sở khoa học da liễu.\n");
+        sb.append("2. Cá nhân hóa & Thành phần: Dựa trên Hồ sơ da, Tri thức da liễu và bảng thành phần INCI/đánh giá thực tế đã truy xuất để giải thích vì sao sản phẩm phù hợp và hướng dẫn cách dùng (sáng/tối, kết hợp hoạt chất).\n");
+        sb.append("3. An toàn dị ứng tuyệt đối: TUYỆT ĐỐI KHÔNG gợi ý sản phẩm chứa thành phần khách bị dị ứng. Lưu ý cồn béo (Cetyl/Cetearyl/Stearyl Alcohol) là chất dưỡng ẩm an toàn, khác với cồn khô (Alcohol Denat/Ethanol).\n");
+        sb.append("4. Chống ảo giác (Strict Grounding): CHỈ ĐƯỢC gợi ý sản phẩm nằm trong mục [SẢN PHẨM TRUY XUẤT TỪ KHO] bên dưới và dùng chính xác `product_id` (số nguyên). Không tự bịa tên sản phẩm hay giá bán ngoài danh sách.\n");
+        sb.append("5. ĐỊNH DẠNG ĐẦU RA BẮT BUỘC: Trả về duy nhất 1 đối tượng JSON thuần túy (không bọc ```json):\n");
         sb.append("{\n");
-        sb.append("  \"message\": \"Câu trả lời tư vấn chi tiết, ân cần, hướng dẫn cách sử dụng...\",\n");
+        sb.append("  \"message\": \"Câu trả lời tư vấn chi tiết, rõ ràng, có hướng dẫn cách dùng...\",\n");
         sb.append("  \"recommended_product_ids\": [1, 2],\n");
-        sb.append("  \"follow_up_question\": \"Câu hỏi tiếp theo để tìm hiểu sâu hơn nhu cầu của khách...\"\n");
+        sb.append("  \"follow_up_question\": \"Câu hỏi gợi mở tiếp theo...\"\n");
         sb.append("}\n\n");
 
-        // Thông tin hồ sơ da của khách hàng
-        sb.append("=== HỒ SƠ DA CỦA KHÁCH HÀNG HIỆN TẠI ===\n");
-        if (skinProfile != null) {
-            sb.append("- Loại da: ").append(formatField(skinProfile.getSkinType())).append("\n");
-            sb.append("- Vấn đề về da: ").append(formatField(skinProfile.getSkinConcerns())).append("\n");
-            sb.append("- Độ tuổi: ").append(formatField(skinProfile.getAgeRange())).append("\n");
-            sb.append("- Mức ngân sách: ").append(formatField(skinProfile.getBudgetRange())).append("\n");
-            sb.append("- Dị ứng thành phần: ").append(formatField(skinProfile.getAllergies())).append("\n");
-            sb.append("- Sở thích/Thói quen: ").append(formatField(skinProfile.getPreferences())).append("\n");
-        } else {
-            sb.append("Khách hàng chưa thiết lập hồ sơ da cá nhân. Hãy tư vấn dựa trên tin nhắn trò chuyện và khéo léo hỏi thêm về loại da/vấn đề da trong câu hỏi gợi mở.\n");
-        }
-        sb.append("\n");
+        appendSkinProfileSection(sb, skinProfile, ragContext);
 
-        // Danh mục sản phẩm TheFace
-        sb.append("=== DANH MỤC SẢN PHẨM CỬA HÀNG THEFACE SHOP ===\n");
-        Map<Integer, ProductAttributeModel> attrMap = new HashMap<>();
-        if (attributes != null) {
-            for (ProductAttributeModel attr : attributes) {
-                if (attr != null) {
-                    attrMap.put(attr.getProductId(), attr);
-                }
+        // Tri thức da liễu truy xuất từ RAG
+        if (ragContext != null && !ragContext.getKnowledgeChunks().isEmpty()) {
+            sb.append("=== TRI THỨC CHUYÊN KHOA DA LIỄU TRUY XUẤT (RAG KNOWLEDGE) ===\n");
+            for (RetrievedKnowledge kb : ragContext.getKnowledgeChunks()) {
+                sb.append("- [").append(kb.getTitle()).append("]: ").append(kb.getContent()).append("\n");
             }
+            sb.append("\n");
         }
 
-        if (products != null && !products.isEmpty()) {
-            for (ProductModel p : products) {
-                if (p == null || !p.isActive()) continue;
-                ProductAttributeModel attr = attrMap.get(p.getProductId());
+        // Top-K sản phẩm truy xuất từ RAG (kèm full INCI, cách dùng, review thật)
+        sb.append("=== SẢN PHẨM TRUY XUẤT TỪ KHO THEFACE (TOP PHÙ HỢP & AN TOÀN NHẤT) ===\n");
+        if (ragContext != null && !ragContext.getProducts().isEmpty()) {
+            for (RetrievedProduct rp : ragContext.getProducts()) {
+                ProductModel p = rp.getProduct();
+                ProductAttributeModel attr = rp.getAttribute();
+                int finalPrice = p.getDiscountPercent() > 0
+                        ? p.getProductPrice() * (100 - p.getDiscountPercent()) / 100
+                        : p.getProductPrice();
 
-                sb.append(String.format("- ID: %d | Tên: %s | Giá: %,d VNĐ", 
-                    p.getProductId(), p.getProductName(), p.getProductPrice()));
-
-                String brand = p.getProductBrand();
-                if ((brand == null || brand.isEmpty()) && attr != null) {
-                    brand = attr.getBrand();
+                sb.append(String.format(Locale.US, "- ID: %d | Tên: %s | Giá bán: %,d VNĐ",
+                        p.getProductId(), p.getProductName(), finalPrice));
+                if (p.getDiscountPercent() > 0) {
+                    sb.append(String.format(" (giảm %d%% từ %,d VNĐ)", p.getDiscountPercent(), p.getProductPrice()));
                 }
-                if (brand != null && !brand.isEmpty()) {
+
+                String brand = notEmpty(p.getProductBrand()) ? p.getProductBrand() : (attr != null ? attr.getBrand() : null);
+                if (notEmpty(brand)) {
                     sb.append(" | Thương hiệu: ").append(brand);
                 }
 
                 if (attr != null) {
-                    if (attr.getProductType() != null && !attr.getProductType().isEmpty()) {
-                        sb.append(" | Loại: ").append(attr.getProductType());
+                    if (notEmpty(attr.getProductType())) {
+                        sb.append(" | Phân loại: ").append(RagRetrievalService.humanizeSlug(attr.getProductType()));
                     }
-                    if (attr.getSkinTypes() != null && !attr.getSkinTypes().isEmpty()) {
-                        sb.append(" | Loại da: ").append(attr.getSkinTypes());
+                    if (notEmpty(attr.getSkinTypes())) {
+                        sb.append(" | Loại da: ").append(RagRetrievalService.humanizeSlug(attr.getSkinTypes()));
                     }
-                    if (attr.getSkinConcerns() != null && !attr.getSkinConcerns().isEmpty()) {
-                        sb.append(" | Vấn đề da: ").append(attr.getSkinConcerns());
+                    if (notEmpty(attr.getSkinConcerns())) {
+                        sb.append(" | Vấn đề da: ").append(RagRetrievalService.humanizeSlug(attr.getSkinConcerns()));
                     }
-                    if (attr.getIngredientKeywords() != null && !attr.getIngredientKeywords().isEmpty()) {
-                        sb.append(" | Thành phần: ").append(attr.getIngredientKeywords());
+                    if (notEmpty(attr.getIngredientKeywords())) {
+                        sb.append(" | Hoạt chất chính: ").append(attr.getIngredientKeywords());
+                    }
+                    if (notEmpty(attr.getIngredients())) {
+                        sb.append(" | Bảng thành phần INCI: ").append(attr.getIngredients());
+                    }
+                    if (notEmpty(attr.getUsageInstructions())) {
+                        sb.append(" | Cách dùng: ").append(attr.getUsageInstructions());
                     }
                 }
 
-                if (p.getProductDescription() != null && !p.getProductDescription().isEmpty()) {
+                if (notEmpty(p.getProductDescription())) {
                     String desc = p.getProductDescription().replaceAll("\\s+", " ").trim();
-                    if (desc.length() > 120) {
-                        desc = desc.substring(0, 120) + "...";
+                    if (desc.length() > 360) {
+                        desc = desc.substring(0, 360) + "...";
                     }
                     sb.append(" | Mô tả: ").append(desc);
+                }
+
+                if (notEmpty(rp.getReviewSummary())) {
+                    sb.append(" | Đánh giá khách mua: ").append(rp.getReviewSummary());
                 }
                 sb.append("\n");
             }
         } else {
-            sb.append("Hiện chưa có sản phẩm nào trong kho dữ liệu.\n");
+            sb.append("Hiện không có sản phẩm nào vượt qua bộ lọc an toàn/tồn kho cho yêu cầu này. Hãy tư vấn kiến thức chăm sóc da và hỏi thêm nhu cầu của khách.\n");
         }
 
         return sb.toString();
     }
 
+    /**
+     * Phương thức dự phòng khi tắt cờ rag.enabled=false
+     */
+    public String buildChatbotSystemPrompt(SkinProfileModel skinProfile,
+                                           List<ProductModel> products,
+                                           List<ProductAttributeModel> attributes) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Bạn là chuyên gia tư vấn mỹ phẩm và chăm sóc da AI của TheFace Cosmetics.\n");
+        sb.append("Chỉ gợi ý sản phẩm có trong danh mục bên dưới và trả về JSON thuần túy gồm message, recommended_product_ids, follow_up_question.\n\n");
+        appendSkinProfileSection(sb, skinProfile, null);
+
+        sb.append("=== DANH MỤC SẢN PHẨM CỬA HÀNG THEFACE SHOP ===\n");
+        Map<Integer, ProductAttributeModel> attrMap = new HashMap<>();
+        if (attributes != null) {
+            for (ProductAttributeModel attr : attributes) {
+                if (attr != null) attrMap.put(attr.getProductId(), attr);
+            }
+        }
+        if (products != null) {
+            for (ProductModel p : products) {
+                if (p == null || !p.isActive()) continue;
+                ProductAttributeModel attr = attrMap.get(p.getProductId());
+                sb.append(String.format("- ID: %d | Tên: %s | Giá: %,d VNĐ",
+                        p.getProductId(), p.getProductName(), p.getProductPrice()));
+                if (attr != null && notEmpty(attr.getIngredientKeywords())) {
+                    sb.append(" | Thành phần: ").append(attr.getIngredientKeywords());
+                }
+                sb.append("\n");
+            }
+        }
+        return sb.toString();
+    }
+
+    private void appendSkinProfileSection(StringBuilder sb, SkinProfileModel skinProfile, RagContext ragContext) {
+        sb.append("=== HỒ SƠ DA CỦA KHÁCH HÀNG HIỆN TẠI ===\n");
+        if (skinProfile != null) {
+            sb.append("- Loại da: ").append(formatField(RagRetrievalService.humanizeSlug(skinProfile.getSkinType()))).append("\n");
+            sb.append("- Vấn đề về da: ").append(formatField(RagRetrievalService.humanizeSlug(skinProfile.getSkinConcerns()))).append("\n");
+            sb.append("- Độ tuổi: ").append(formatField(skinProfile.getAgeRange())).append("\n");
+            sb.append("- Mức ngân sách: ").append(formatField(skinProfile.getBudgetRange())).append("\n");
+            sb.append("- Dị ứng thành phần: ").append(formatField(skinProfile.getAllergies())).append("\n");
+            sb.append("- Sở thích/Thói quen: ").append(formatField(skinProfile.getPreferences())).append("\n");
+        } else {
+            sb.append("Khách hàng chưa thiết lập hồ sơ da cá nhân. Hãy tư vấn dựa trên tin nhắn và khéo léo hỏi thêm về loại da/tình trạng da.\n");
+        }
+        if (ragContext != null && !ragContext.getActiveAllergies().isEmpty()) {
+            sb.append("- [Bộ lọc an toàn RAG]: Đã kích hoạt lọc cứng loại bỏ ")
+              .append(ragContext.getAllergyFilteredCount())
+              .append(" sản phẩm có nguy cơ chứa: ")
+              .append(String.join(", ", ragContext.getActiveAllergies()))
+              .append(".\n");
+        }
+        sb.append("\n");
+    }
+
     private String formatField(String val) {
-        return (val != null && !val.trim().isEmpty()) ? val.trim() : "Chưa có thông tin";
+        return notEmpty(val) ? val.trim() : "Chưa có thông tin";
+    }
+
+    private boolean notEmpty(String val) {
+        return val != null && !val.trim().isEmpty();
     }
 }

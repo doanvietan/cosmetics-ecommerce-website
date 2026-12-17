@@ -23,6 +23,7 @@ import com.javaweb.dao.IWishlistDAO;
 import com.javaweb.model.CartModel;
 import com.javaweb.model.ProductModel;
 import com.javaweb.model.ReviewModel;
+import com.javaweb.service.ai.RagRetrievalService;
 import com.javaweb.service.recommendation.RecommendationService;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -45,6 +46,9 @@ public class SingleProductController {
 
     @Autowired
     private RecommendationService recommendationService;
+
+    @Autowired
+    private RagRetrievalService ragRetrievalService;
 
     @GetMapping({"/single-product", "/singleproduct"})
     public String showProduct(@RequestParam("productId") int productId,
@@ -121,6 +125,7 @@ public class SingleProductController {
             review.setRating(rating);
             review.setComment(comment != null ? comment : "");
             reviewDAO.insertReview(review);
+            ragRetrievalService.invalidateIndex();
 
             if (isAjax) {
                 String userName = (String) session.getAttribute("userName");

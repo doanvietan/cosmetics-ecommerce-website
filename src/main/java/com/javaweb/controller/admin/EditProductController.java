@@ -16,6 +16,7 @@ import com.javaweb.dao.ICategoryDAO;
 import com.javaweb.dao.IProductDAO;
 import com.javaweb.model.CategoryModel;
 import com.javaweb.model.ProductModel;
+import com.javaweb.service.ai.RagRetrievalService;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -28,6 +29,9 @@ public class EditProductController {
     @Autowired
     private ICategoryDAO categoryDAO;
 
+    @Autowired
+    private RagRetrievalService ragRetrievalService;
+
     @GetMapping({"/admin-edit-product", "/admin-editproduct"})
     public String showEditProduct(@RequestParam(value = "action", required = false) String action,
                                   @RequestParam(value = "productId", required = false) Integer productId,
@@ -35,6 +39,7 @@ public class EditProductController {
         if ("delete".equalsIgnoreCase(action) && productId != null) {
             try {
                 productDAO.productDelete(productId);
+                ragRetrievalService.invalidateIndex();
             } catch (Exception e) {
                 e.printStackTrace();
             }
@@ -112,6 +117,7 @@ public class EditProductController {
         } else {
             productDAO.productInsert(product);
         }
+        ragRetrievalService.invalidateIndex();
 
         return "redirect:/admin-product";
     }

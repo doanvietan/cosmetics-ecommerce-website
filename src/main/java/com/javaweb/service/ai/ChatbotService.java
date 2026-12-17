@@ -1,11 +1,13 @@
 package com.javaweb.service.ai;
-import org.springframework.stereotype.Service;
 
+import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -18,20 +20,28 @@ import com.javaweb.dao.IProductAttributeDAO;
 import com.javaweb.dao.IProductDAO;
 import com.javaweb.dao.ISkinProfileDAO;
 import com.javaweb.dto.ChatResponseDTO;
+import com.javaweb.dto.RagContext;
 import com.javaweb.model.AIChatMessageModel;
 import com.javaweb.model.ProductAttributeModel;
 import com.javaweb.model.ProductModel;
 import com.javaweb.model.SkinProfileModel;
+import com.javaweb.util.ConfigUtil;
 import com.javaweb.util.JsonUtil;
 
 /**
- * Dịch vụ xử lý hội thoại thông minh giữa người dùng và Trợ lý AI TheFace
+ * Dịch vụ xử lý hội thoại thông minh giữa người dùng và Trợ lý AI TheFace (tích hợp Hybrid RAG)
  */
 @Service
 public class ChatbotService {
 
     @Autowired
     private GeminiApiService geminiApiService;
+
+    @Autowired
+    private RagRetrievalService ragRetrievalService;
+
+    @Autowired
+    private PromptBuilder promptBuilder;
 
     @Autowired
     private ISkinProfileDAO skinProfileDAO;
@@ -45,15 +55,8 @@ public class ChatbotService {
     @Autowired
     private IAIChatHistoryDAO aiChatHistoryDAO;
 
-    private final PromptBuilder promptBuilder = new PromptBuilder();
-
     /**
-     * Xử lý một tin nhắn từ khách hàng và trả về phản hồi từ AI
-     *
-     * @param userId      ID người dùng (nếu chưa đăng nhập có thể là 0)
-     * @param sessionId   Mã phiên làm việc hội thoại
-     * @param userMessage Nội dung câu hỏi/yêu cầu của khách hàng
-     * @return ChatResponseDTO chứa câu trả lời, sản phẩm gợi ý và câu hỏi tiếp theo
+     * Xử lý một tin nhắn từ khách hàng qua pipeline Hybrid RAG -> Gemini LLM -> Hậu kiểm an toàn dị ứng
      */
     public ChatResponseDTO processMessage(int userId, String sessionId, String userMessage) {
         if (userMessage == null || userMessage.trim().isEmpty()) {
@@ -66,23 +69,13 @@ public class ChatbotService {
             skinProfile = skinProfileDAO.findByUserId(userId);
         }
 
-        // 2. Tải danh mục sản phẩm và thuộc tính
-        List<ProductModel> products = productDAO.productFindAll();
-        List<ProductAttributeModel> attributes = productAttributeDAO.findAll();
-
-        // 3. Tải lịch sử hội thoại gần đây trong phiên
+        // 2. Tải tối đa 10 tin nhắn gần đây trong phiên làm ngữ cảnh hội thoại
         List<AIChatMessageModel> historyList = null;
         if (sessionId != null && !sessionId.trim().isEmpty()) {
             historyList = aiChatHistoryDAO.findBySessionId(sessionId);
         }
-
-        // 4. Xây dựng System Prompt với PromptBuilder
-        String systemPrompt = promptBuilder.buildChatbotSystemPrompt(skinProfile, products, attributes);
-
-        // 5. Chuyển đổi lịch sử chat thành định dạng List<Map<String, String>>
         List<Map<String, String>> chatHistory = new ArrayList<>();
         if (historyList != null && !historyList.isEmpty()) {
-            // Giới hạn lấy tối đa 10 tin nhắn gần nhất để tối ưu token
             int startIdx = Math.max(0, historyList.size() - 10);
             for (int i = startIdx; i < historyList.size(); i++) {
                 AIChatMessageModel msg = historyList.get(i);
@@ -93,12 +86,24 @@ public class ChatbotService {
             }
         }
 
-        // 6. Gọi Gemini API để sinh nội dung tư vấn
+        // 3. Truy xuất ngữ cảnh Hybrid RAG (hoặc fallback full danh mục nếu tắt rag.enabled)
+        String systemPrompt;
+        boolean ragEnabled = ConfigUtil.getBoolean("rag.enabled", true);
+        if (ragEnabled) {
+            RagContext ragContext = ragRetrievalService.retrieve(userMessage, skinProfile, chatHistory);
+            systemPrompt = promptBuilder.buildRagSystemPrompt(skinProfile, ragContext);
+        } else {
+            List<ProductModel> products = productDAO.productFindAll();
+            List<ProductAttributeModel> attributes = productAttributeDAO.findAll();
+            systemPrompt = promptBuilder.buildChatbotSystemPrompt(skinProfile, products, attributes);
+        }
+
+        // 4. Gọi Gemini API để sinh nội dung tư vấn dựa trên ngữ cảnh RAG
         String rawResponse = geminiApiService.generateContent(systemPrompt, userMessage, chatHistory);
 
-        // 7. Phân tích kết quả JSON từ phản hồi của AI
+        // 5. Phân tích JSON phản hồi từ AI
         String message = rawResponse;
-        List<Integer> recommendedProductIds = new ArrayList<>();
+        Set<Integer> rawIds = new LinkedHashSet<>();
         String followUpQuestion = null;
 
         try {
@@ -112,7 +117,7 @@ public class ChatbotService {
                     JsonArray arr = obj.getAsJsonArray("recommended_product_ids");
                     for (JsonElement el : arr) {
                         try {
-                            recommendedProductIds.add(el.getAsInt());
+                            rawIds.add(el.getAsInt());
                         } catch (Exception ignored) {}
                     }
                 }
@@ -125,19 +130,33 @@ public class ChatbotService {
             message = rawResponse;
         }
 
-        // 8. Lưu tin nhắn của người dùng và phản hồi của trợ lý vào cơ sở dữ liệu
-        // Không lưu nếu phản hồi là thông báo lỗi fallback để tránh làm bẩn lịch sử hội thoại
+        // 6. Hậu kiểm an toàn dị ứng & tồn kho cho các sản phẩm được AI đề xuất
+        List<Integer> verifiedProductIds = new ArrayList<>();
+        List<ProductModel> recommendedProducts = new ArrayList<>();
+        for (Integer prodId : rawIds) {
+            if (prodId == null) continue;
+            ProductModel prod = productDAO.productFindById(prodId);
+            if (prod == null || !prod.isActive() || prod.getProductQuantity() <= 0) {
+                continue;
+            }
+            ProductAttributeModel attr = productAttributeDAO.findByProductId(prodId);
+            if (!ragRetrievalService.isProductSafeForUser(attr, skinProfile, userMessage)) {
+                continue;
+            }
+            verifiedProductIds.add(prodId);
+            recommendedProducts.add(prod);
+        }
+
+        // 7. Lưu lịch sử hội thoại (bỏ qua phản hồi lỗi fallback)
         boolean isFallbackError = message != null && message.startsWith(GeminiApiService.FALLBACK_ERROR_PREFIX);
         if (!isFallbackError && userId > 0 && sessionId != null && !sessionId.trim().isEmpty()) {
             try {
-                // Lưu tin nhắn user
                 AIChatMessageModel userMsgModel = new AIChatMessageModel(
                     userId, sessionId, "user", userMessage.trim(), null
                 );
                 aiChatHistoryDAO.insert(userMsgModel);
 
-                // Lưu phản hồi của trợ lý
-                String recIdsJson = !recommendedProductIds.isEmpty() ? JsonUtil.toJson(recommendedProductIds) : null;
+                String recIdsJson = !verifiedProductIds.isEmpty() ? JsonUtil.toJson(verifiedProductIds) : null;
                 AIChatMessageModel botMsgModel = new AIChatMessageModel(
                     userId, sessionId, "assistant", message, recIdsJson
                 );
@@ -147,29 +166,13 @@ public class ChatbotService {
             }
         }
 
-        // 9. Tải chi tiết ProductModel cho các mã sản phẩm được gợi ý
-        List<ProductModel> recommendedProducts = new ArrayList<>();
-        if (!recommendedProductIds.isEmpty()) {
-            for (Integer prodId : recommendedProductIds) {
-                if (prodId == null) continue;
-                ProductModel prod = productDAO.productFindById(prodId);
-                if (prod != null) {
-                    recommendedProducts.add(prod);
-                }
-            }
-        }
-
-        return new ChatResponseDTO(message, recommendedProductIds, followUpQuestion, recommendedProducts);
+        return new ChatResponseDTO(message, verifiedProductIds, followUpQuestion, recommendedProducts);
     }
 
-    /**
-     * Trích xuất chuỗi JSON thuần túy nằm giữa '{' và '}' từ phản hồi thô của LLM
-     */
     private String extractJsonString(String raw) {
         if (raw == null) return null;
         String trimmed = raw.trim();
 
-        // Xóa markdown code block nếu có
         if (trimmed.startsWith("```json")) {
             trimmed = trimmed.substring(7);
         } else if (trimmed.startsWith("```")) {
@@ -188,30 +191,21 @@ public class ChatbotService {
         return null;
     }
 
-    /**
-     * Lấy toàn bộ lịch sử trò chuyện theo sessionId
-     */
-     public List<AIChatMessageModel> getChatHistory(String sessionId) {
-         if (sessionId == null || sessionId.trim().isEmpty()) {
-             return new ArrayList<>();
-         }
-         return aiChatHistoryDAO.findBySessionId(sessionId);
-     }
+    public List<AIChatMessageModel> getChatHistory(String sessionId) {
+        if (sessionId == null || sessionId.trim().isEmpty()) {
+            return new ArrayList<>();
+        }
+        return aiChatHistoryDAO.findBySessionId(sessionId);
+    }
 
-    /**
-     * Lấy lịch sử trò chuyện gần nhất theo userId
-     */
-     public List<AIChatMessageModel> getRecentChatHistory(int userId, int limit) {
-         if (userId <= 0) {
-             return new ArrayList<>();
-         }
-         return aiChatHistoryDAO.findRecentByUserId(userId, limit);
-     }
+    public List<AIChatMessageModel> getRecentChatHistory(int userId, int limit) {
+        if (userId <= 0) {
+            return new ArrayList<>();
+        }
+        return aiChatHistoryDAO.findRecentByUserId(userId, limit);
+    }
 
-    /**
-     * Lấy thông tin sản phẩm theo productId
-     */
-     public ProductModel getProductById(int productId) {
-         return productDAO.productFindById(productId);
-     }
+    public ProductModel getProductById(int productId) {
+        return productDAO.productFindById(productId);
+    }
 }
